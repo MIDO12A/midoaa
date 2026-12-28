@@ -1,30 +1,34 @@
 @import "tailwindcss";
 
-@custom-variant light (&:where(.light, .light *));
+/* Light is the default look; .dark flips it. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #08080a;
-  --surface: #101014;
-  --elevated: #16161c;
-  --line: rgba(255, 255, 255, 0.08);
-  --ink: #f4f4f7;
-  --dim: #8b8b9a;
-  --brand: #6366f1;
-  color-scheme: dark;
-}
-
-.light {
-  --bg: #f6f7f9;
+  --bg: #f4f4f6;
   --surface: #ffffff;
   --elevated: #ffffff;
-  --line: rgba(15, 18, 30, 0.09);
-  --ink: #12131a;
-  --dim: #65677a;
+  --line: #ececf1;
+  --ink: #16161d;
+  --dim: #8b8b9b;
+  --brand: #6366f1;
+  --chip: #f1f1f5;
   color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0b0f;
+  --surface: #14141a;
+  --elevated: #1b1b23;
+  --line: #26262f;
+  --ink: #f2f2f5;
+  --dim: #8b8b9b;
+  --chip: #1e1e26;
+  color-scheme: dark;
 }
 
 * {
   -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
 }
 
 html,
@@ -43,7 +47,7 @@ body {
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.35);
+  background: rgba(99, 102, 241, 0.22);
 }
 
 ::-webkit-scrollbar {
@@ -54,15 +58,15 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 140, 160, 0.28);
+  background: rgba(120, 120, 140, 0.3);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(140, 140, 160, 0.5);
+  background: rgba(120, 120, 140, 0.5);
 }
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgba(140, 140, 160, 0.3) transparent;
+  scrollbar-color: rgba(120, 120, 140, 0.3) transparent;
 }
 
 :focus-visible {
@@ -70,6 +74,7 @@ body {
   outline-offset: 2px;
 }
 
+/* ---------- animations ---------- */
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -90,58 +95,38 @@ body {
   }
 }
 
-@keyframes pulseDot {
-  0%,
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
   100% {
     opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.82);
-  }
-}
-
-@keyframes drawLine {
-  from {
-    stroke-dashoffset: 1200;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes growBar {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
+    transform: scale(1) translateY(0);
   }
 }
 
 .anim-up {
-  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .anim-in {
-  animation: fadeIn 0.3s ease both;
+  animation: fadeIn 0.25s ease both;
 }
-.anim-dot {
-  animation: pulseDot 1.8s ease-in-out infinite;
-}
-
-.chart-line {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1200;
-  animation: drawLine 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+.anim-pop {
+  animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.chart-bar {
-  transform-origin: bottom;
-  animation: growBar 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* task card lifted while dragging */
+.dragging {
+  opacity: 0.45;
+  transform: rotate(1.5deg);
+}
+
+/* column receiving a dragged card */
+.drop-active {
+  background: rgba(99, 102, 241, 0.06);
+  outline: 2px dashed rgba(99, 102, 241, 0.4);
+  outline-offset: -4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -160,4 +145,12 @@ body {
 
 [dir="rtl"] .flip-rtl {
   transform: scaleX(-1);
+}
+
+/* hide the scrollbar on the horizontal board on small screens */
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+.no-bar {
+  scrollbar-width: none;
 }
