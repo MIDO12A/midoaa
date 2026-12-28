@@ -9,39 +9,43 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+/** The five top-level destinations, mirroring the reference sidebar. */
+export const primaryNav: NavItem[] = [
+  { to: '/', label: 'nav.dashboard', icon: 'Grid2x2' },
+  { to: '/users', label: 'nav.users', icon: 'Users' },
+  { to: '/rooms', label: 'nav.rooms', icon: 'Mic' },
+  { to: '/gifts', label: 'nav.gifts', icon: 'Gift' },
+  { to: '/reports', label: 'nav.reports', icon: 'ChartColumn' },
+];
+
+/** Everything else, grouped — the 40+ real sections of the app. */
 export const navGroups: NavGroup[] = [
-  {
-    title: 'group.overview',
-    items: [
-      { to: '/', label: 'nav.dashboard', icon: 'LayoutDashboard' },
-      { to: '/analytics', label: 'nav.analytics', icon: 'BarChart3' },
-      { to: '/reports', label: 'nav.reports', icon: 'FileText' },
-    ],
-  },
   {
     title: 'group.users',
     items: [
-      { to: '/users', label: 'nav.users', icon: 'Users' },
       { to: '/vip', label: 'nav.vip', icon: 'Crown' },
+      { to: '/levels', label: 'nav.levels', icon: 'TrendingUp' },
+      { to: '/badges', label: 'nav.badges', icon: 'Award' },
       { to: '/agencies', label: 'nav.agencies', icon: 'Handshake' },
     ],
   },
   {
     title: 'group.gifts',
     items: [
-      { to: '/gifts', label: 'nav.gifts', icon: 'Gift' },
       { to: '/store', label: 'nav.store', icon: 'Store' },
       { to: '/gift-items', label: 'nav.giftItems', icon: 'Package' },
       { to: '/categories', label: 'nav.categories', icon: 'Tag' },
+      { to: '/lucky-gifts', label: 'nav.luckyGifts', icon: 'Sparkles' },
+      { to: '/user-gifting', label: 'nav.userGifting', icon: 'Send' },
     ],
   },
   {
     title: 'group.rooms',
     items: [
-      { to: '/rooms', label: 'nav.rooms', icon: 'DoorOpen' },
       { to: '/room-cup', label: 'nav.roomCup', icon: 'Trophy' },
       { to: '/game-pool', label: 'nav.gamePool', icon: 'Gamepad2' },
-      { to: '/lucky-gifts', label: 'nav.luckyGifts', icon: 'Sparkles' },
+      { to: '/backgrounds', label: 'nav.backgrounds', icon: 'Image' },
+      { to: '/audio-settings', label: 'nav.audioSettings', icon: 'Volume2' },
     ],
   },
   {
@@ -49,18 +53,17 @@ export const navGroups: NavGroup[] = [
     items: [
       { to: '/recharge', label: 'nav.recharge', icon: 'Coins' },
       { to: '/recharge-event', label: 'nav.rechargeEvent', icon: 'Zap' },
+      { to: '/tasks-manager', label: 'nav.tasksManager', icon: 'CheckSquare' },
     ],
   },
   {
     title: 'group.content',
     items: [
-      { to: '/design', label: 'nav.design', icon: 'Palette' },
+      { to: '/design-center', label: 'nav.design', icon: 'Palette' },
       { to: '/banners', label: 'nav.banners', icon: 'SlidersHorizontal' },
       { to: '/emojis', label: 'nav.emojis', icon: 'Smile' },
-      { to: '/backgrounds', label: 'nav.backgrounds', icon: 'Image' },
-      { to: '/sounds', label: 'nav.sounds', icon: 'Volume2' },
       { to: '/notifications', label: 'nav.notifications', icon: 'Bell' },
-      { to: '/updates', label: 'nav.updates', icon: 'Rocket' },
+      { to: '/app-updates', label: 'nav.updates', icon: 'Rocket' },
     ],
   },
   {
@@ -68,8 +71,11 @@ export const navGroups: NavGroup[] = [
     items: [
       { to: '/admins', label: 'nav.admins', icon: 'Shield' },
       { to: '/permissions', label: 'nav.permissions', icon: 'KeyRound' },
-      { to: '/logs', label: 'nav.logs', icon: 'History' },
+      { to: '/error-analysis', label: 'nav.errors', icon: 'Bug' },
       { to: '/settings', label: 'nav.settings', icon: 'Settings' },
     ],
   },
 ];
+
+/** Flat lookup used by the header to title the current page. */
+export const allNav: NavItem[] = [...primaryNav, ...navGroups.flatMap((g) => g.items)];

@@ -1,19 +1,22 @@
-import { NavLink, useParams } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useState } from 'react';
 import {
-  Grid2x2, MessageSquare, CheckSquare, Users, Settings, ChevronsLeft, Plus, LogOut, X,
+  Grid2x2, Users, Mic, Gift, ChartColumn, Crown, TrendingUp, Award, Handshake,
+  Store, Package, Tag, Sparkles, Send, Trophy, Gamepad2, Image, Volume2,
+  Coins, Zap, CheckSquare, Palette, SlidersHorizontal, Smile, Bell, Rocket,
+  Shield, KeyRound, Bug, Settings, ChevronsLeft, Plus, LogOut, X, Search,
+  type LucideIcon,
 } from 'lucide-react';
+import { primaryNav, navGroups } from '../lib/nav';
 import { useI18n } from '../lib/i18n-context';
-import { projects } from '../lib/board';
 import type { Dict } from '../lib/i18n';
 
-const NAV = [
-  { to: '/', label: 'nav.home', icon: Grid2x2, end: true },
-  { to: '/messages', label: 'nav.messages', icon: MessageSquare },
-  { to: '/my-tasks', label: 'nav.myTasks', icon: CheckSquare },
-  { to: '/members', label: 'nav.members', icon: Users },
-  { to: '/settings', label: 'nav.settings', icon: Settings },
-];
+const ICONS: Record<string, LucideIcon> = {
+  Grid2x2, Users, Mic, Gift, ChartColumn, Crown, TrendingUp, Award, Handshake,
+  Store, Package, Tag, Sparkles, Send, Trophy, Gamepad2, Image, Volume2,
+  Coins, Zap, CheckSquare, Palette, SlidersHorizontal, Smile, Bell, Rocket,
+  Shield, KeyRound, Bug, Settings,
+};
 
 function Brand() {
   const { t } = useI18n();
@@ -32,9 +35,48 @@ function Brand() {
   );
 }
 
+function Row({
+  item,
+  onNavigate,
+}: {
+  item: { to: string; label: string; icon: string };
+  onNavigate?: () => void;
+}) {
+  const { t } = useI18n();
+  const Icon = ICONS[item.icon] ?? Grid2x2;
+  return (
+    <NavLink
+      to={item.to}
+      end={item.to === '/'}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-colors ${
+          isActive
+            ? 'bg-[var(--chip)] font-semibold text-[var(--ink)]'
+            : 'text-[var(--dim)] hover:bg-[var(--chip)] hover:text-[var(--ink)]'
+        }`
+      }
+    >
+      <Icon className="h-[18px] w-[18px] shrink-0" />
+      <span className="truncate">{t(item.label as keyof Dict)}</span>
+    </NavLink>
+  );
+}
+
 function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollapse?: () => void }) {
   const { t } = useI18n();
-  const { id } = useParams();
+  const [query, setQuery] = useState('');
+  const [closed, setClosed] = useState<Record<string, boolean>>({});
+
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? navGroups
+        .map((g) => ({
+          ...g,
+          items: g.items.filter((it) => t(it.label as keyof Dict).toLowerCase().includes(q)),
+        }))
+        .filter((g) => g.items.length > 0)
+    : navGroups;
 
   return (
     <>
@@ -51,64 +93,67 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
         )}
       </div>
 
-      <nav className="scroll-thin flex-1 overflow-y-auto px-3 pb-2">
+      <nav className="scroll-thin flex-1 overflow-y-auto px-3 pb-3">
+        <div className="relative mb-3">
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--dim)]" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('search.nav')}
+            aria-label={t('search.nav')}
+            className="w-full rounded-xl bg-[var(--chip)] py-2 pe-8 ps-9 text-xs text-[var(--ink)] placeholder:text-[var(--dim)] focus:outline-none"
+          />
+          {q && (
+            <button
+              onClick={() => setQuery('')}
+              aria-label={t('close')}
+              className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--dim)] hover:text-[var(--ink)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
         <ul className="space-y-0.5">
-          {NAV.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={item.end}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors ${
-                    isActive
-                      ? 'bg-[var(--chip)] font-semibold text-[var(--ink)]'
-                      : 'text-[var(--dim)] hover:bg-[var(--chip)] hover:text-[var(--ink)]'
-                  }`
-                }
-              >
-                <item.icon className="h-[18px] w-[18px] shrink-0" />
-                <span className="truncate">{t(item.label as keyof Dict)}</span>
-              </NavLink>
+          {primaryNav.map((it) => (
+            <li key={it.to}>
+              <Row item={it} onNavigate={onNavigate} />
             </li>
           ))}
         </ul>
 
         <div className="my-4 border-t border-[var(--line)]" />
 
-        <div className="mb-1 flex items-center justify-between px-3">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--dim)]">
-            {t('nav.myProjects')}
-          </span>
-          <button
-            aria-label={t('board.addProject')}
-            className="rounded-md p-1 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        {filtered.length === 0 && (
+          <p className="px-3 py-6 text-center text-xs text-[var(--dim)]">{t('no.results')}</p>
+        )}
 
-        <ul className="space-y-0.5">
-          {projects.map((p) => {
-            const active = id === p.id;
-            return (
-              <li key={p.id}>
-                <NavLink
-                  to={`/project/${p.id}`}
-                  onClick={onNavigate}
-                  className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-colors ${
-                    active
-                      ? 'bg-[var(--chip)] font-semibold text-[var(--ink)]'
-                      : 'text-[var(--dim)] hover:bg-[var(--chip)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.tint }} />
-                  <span className="truncate">{p.name}</span>
-                </NavLink>
-              </li>
-            );
-          })}
-        </ul>
+        {filtered.map((group) => {
+          const isClosed = !q && closed[group.title];
+          return (
+            <div key={group.title} className="mb-3">
+              <button
+                onClick={() => setClosed((c) => ({ ...c, [group.title]: !c[group.title] }))}
+                aria-expanded={!isClosed}
+                className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
+              >
+                <span className="truncate">{t(group.title as keyof Dict)}</span>
+                <Plus
+                  className={`h-3 w-3 shrink-0 transition-transform ${isClosed ? '' : 'rotate-45'}`}
+                />
+              </button>
+              {!isClosed && (
+                <ul className="mt-1 space-y-0.5">
+                  {group.items.map((it) => (
+                    <li key={it.to}>
+                      <Row item={it} onNavigate={onNavigate} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
       </nav>
 
       <div className="shrink-0 p-3">
@@ -118,9 +163,12 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
           </div>
           <div className="text-[13px] font-bold text-[var(--ink)]">{t('aside.title')}</div>
           <p className="mt-1 text-[11px] leading-relaxed text-[var(--dim)]">{t('aside.body')}</p>
-          <button className="mt-3 w-full rounded-xl bg-[var(--surface)] px-3 py-2 text-[11px] font-semibold text-[var(--ink)] shadow-sm transition-colors hover:bg-white">
+          <NavLink
+            to="/notifications"
+            className="mt-3 block w-full rounded-xl bg-[var(--surface)] px-3 py-2 text-[11px] font-semibold text-[var(--ink)] shadow-sm transition-colors hover:brightness-95"
+          >
             {t('aside.cta')}
-          </button>
+          </NavLink>
         </div>
       </div>
     </>
