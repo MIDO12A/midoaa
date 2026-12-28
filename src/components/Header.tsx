@@ -1,12 +1,14 @@
 import { useRef, useState, useEffect } from 'react';
-import { Search, Menu, Calendar, MessageSquare, Bell, ChevronDown, Sun, Moon, Languages, Check } from 'lucide-react';
+import {
+  Search, Menu, Calendar, MessageSquare, Bell, ChevronDown,
+  Sun, Moon, Languages, Check,
+} from 'lucide-react';
 import { useI18n } from '../lib/i18n-context';
 import { useTheme } from '../lib/theme-context';
 import { useToast } from '../lib/toast';
-import type { Dict } from '../lib/i18n';
+import { avatarTint, initials } from '../lib/board';
 
-function Avatar({ name, size = 32 }: { name: string; size?: number }) {
-  const { initials, avatarTint } = useBoardHelpers();
+export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   return (
     <span
       title={name}
@@ -16,11 +18,6 @@ function Avatar({ name, size = 32 }: { name: string; size?: number }) {
       {initials(name)}
     </span>
   );
-}
-
-// small local indirection so the avatar helpers stay in one place
-function useBoardHelpers() {
-  return require('../lib/board') as typeof import('../lib/board');
 }
 
 export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
@@ -41,7 +38,6 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
 
   return (
     <header className="z-30 shrink-0 bg-[var(--surface)]">
-      {/* row 1 */}
       <div className="flex h-16 items-center gap-3 px-3 sm:px-5 lg:px-7">
         <button
           onClick={onMenuClick}
@@ -61,10 +57,16 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         </div>
 
         <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <button aria-label={t('nav.calendar')} className="hidden rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:block">
+          <button
+            aria-label={t('nav.calendar')}
+            className="hidden rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:block"
+          >
             <Calendar className="h-[18px] w-[18px]" />
           </button>
-          <button aria-label={t('nav.messages')} className="hidden rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:block">
+          <button
+            aria-label={t('nav.messages')}
+            className="hidden rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:block"
+          >
             <MessageSquare className="h-[18px] w-[18px]" />
           </button>
           <button
@@ -121,7 +123,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
 
           <button
             onClick={() => push(t('toast.soon'), 'info')}
-            className="flex items-center gap-2.5 rounded-full ps-1 pe-1 sm:pe-2"
+            className="flex items-center gap-2.5 rounded-full pe-1 ps-1 sm:pe-2"
           >
             <span className="hidden text-end leading-tight lg:block">
               <span className="block text-[13px] font-bold text-[var(--ink)]">Anima Agrawal</span>
