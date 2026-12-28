@@ -5,6 +5,7 @@ import {
   Store, Package, Tag, Sparkles, Send, Trophy, Gamepad2, Image, Volume2,
   Coins, Zap, CheckSquare, Palette, SlidersHorizontal, Smile, Bell, Rocket,
   Shield, KeyRound, Bug, Settings, PanelLeft, Plus, LogOut, X, Search,
+  History, ClipboardList, RotateCw, ImagePlus,
   type LucideIcon,
 } from 'lucide-react';
 import { primaryNav, navGroups } from '../lib/nav';
@@ -15,7 +16,7 @@ const ICONS: Record<string, LucideIcon> = {
   Grid2x2, Users, Mic, Gift, ChartColumn, Crown, TrendingUp, Award, Handshake,
   Store, Package, Tag, Sparkles, Send, Trophy, Gamepad2, Image, Volume2,
   Coins, Zap, CheckSquare, Palette, SlidersHorizontal, Smile, Bell, Rocket,
-  Shield, KeyRound, Bug, Settings,
+  Shield, KeyRound, Bug, Settings, History, ClipboardList, RotateCw, ImagePlus,
 };
 
 function Brand() {
@@ -90,7 +91,6 @@ function NavBody({
     <>
       <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-4">
         <Brand />
-        {/* desktop: collapse to rail · phone: close the drawer */}
         {onCollapse && (
           <button
             onClick={onCollapse}
@@ -207,7 +207,6 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Phone drawer — always mounted, slid off-screen and unreachable while closed */}
       <aside
         id="mobile-nav"
         aria-label={t('nav.menu')}
@@ -229,7 +228,6 @@ export default function Sidebar({
         </div>
       </aside>
 
-      {/* Desktop panel */}
       <aside
         className={`hidden w-64 shrink-0 flex-col bg-[var(--surface)] lg:flex ${
           lang === 'ar' ? 'border-s' : 'border-e'
