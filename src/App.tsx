@@ -6,14 +6,7 @@ import { ToastProvider } from './lib/toast';
 import { isAuthed } from './lib/auth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Analytics from './pages/Analytics';
-import Users from './pages/Users';
-import Rooms from './pages/Rooms';
-import Gifts from './pages/Gifts';
-import Reports from './pages/Reports';
-import Admins from './pages/Admins';
-import Settings from './pages/Settings';
+import Board from './pages/Board';
 import Placeholder from './pages/Placeholder';
 
 export default function App() {
@@ -32,14 +25,8 @@ export default function App() {
               <Route
                 element={authed ? <Layout onLogout={() => setAuthed(false)} /> : <Navigate to="/login" replace />}
               >
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/analytics" element={<Analytics />} />
-                <Route path="/users" element={<Users />} />
-                <Route path="/rooms" element={<Rooms />} />
-                <Route path="/gifts" element={<Gifts />} />
-                <Route path="/reports" element={<Reports />} />
-                <Route path="/admins" element={<Admins />} />
-                <Route path="/settings" element={<Settings />} />
+                <Route path="/" element={<Navigate to="/project/mobile-app" replace />} />
+                <Route path="/project/:id" element={<Board />} />
                 <Route path="*" element={<Placeholder />} />
               </Route>
             </Routes>
