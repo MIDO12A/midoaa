@@ -23,6 +23,9 @@ interface Props<T> {
   filters?: { label: string; options: string[]; value: string; onChange: (v: string) => void }[];
 }
 
+const FIELD =
+  'w-full rounded-xl border border-[var(--line)] bg-[var(--chip)] px-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--dim)] focus:border-[var(--brand)] focus:outline-none';
+
 export default function DataTable<T extends Record<string, unknown>>({
   columns,
   data,
@@ -77,10 +80,11 @@ export default function DataTable<T extends Record<string, unknown>>({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
+      {/* toolbar — stacks on phones */}
       <div className="flex flex-col gap-3 border-b border-[var(--line)] p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-2">
           {searchKeys && searchKeys.length > 0 && (
-            <div className="relative min-w-[10rem] flex-1 sm:max-w-xs">
+            <div className="relative min-w-0 flex-1 basis-full sm:basis-auto sm:max-w-xs">
               <Search className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--dim)]" />
               <input
                 value={search}
@@ -90,13 +94,13 @@ export default function DataTable<T extends Record<string, unknown>>({
                 }}
                 placeholder={t('tbl.searchPh')}
                 aria-label={t('tbl.searchPh')}
-                className="w-full rounded-xl border border-[var(--line)] bg-black/20 py-2 ps-9 pe-8 text-xs text-[var(--ink)] placeholder:text-[var(--dim)] focus:border-indigo-500 focus:outline-none light:bg-black/[0.03]"
+                className={`${FIELD} ps-9 pe-8`}
               />
               {search && (
                 <button
                   onClick={() => setSearch('')}
                   aria-label={t('close')}
-                  className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--dim)] hover:text-[var(--ink)]"
+                  className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--dim)] hover:text-[var(--ink)]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -111,7 +115,7 @@ export default function DataTable<T extends Record<string, unknown>>({
 
         {filters && filters.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[var(--dim)]" />
+            <SlidersHorizontal className="hidden h-3.5 w-3.5 shrink-0 text-[var(--dim)] sm:block" />
             {filters.map((f) => (
               <select
                 key={f.label}
@@ -121,7 +125,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                   setPage(1);
                 }}
                 aria-label={f.label}
-                className="rounded-lg border border-[var(--line)] bg-black/20 px-2.5 py-1.5 text-[11px] text-[var(--ink)] focus:border-indigo-500 focus:outline-none light:bg-black/[0.03]"
+                className="min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-[var(--chip)] px-2.5 py-2 text-[11px] text-[var(--ink)] focus:border-[var(--brand)] focus:outline-none sm:flex-none"
               >
                 <option value="">
                   {f.label}: {t('filter.all')}
@@ -137,6 +141,7 @@ export default function DataTable<T extends Record<string, unknown>>({
         )}
       </div>
 
+      {/* desktop table (md and up) */}
       <div className="hidden md:block">
         <table className="w-full text-xs">
           <thead>
@@ -177,7 +182,7 @@ export default function DataTable<T extends Record<string, unknown>>({
               rows.map((row, i) => (
                 <tr
                   key={i}
-                  className="border-b border-[var(--line)] transition-colors last:border-0 hover:bg-white/[0.03] light:hover:bg-black/[0.02]"
+                  className="border-b border-[var(--line)] transition-colors last:border-0 hover:bg-[var(--chip)]"
                 >
                   {columns.map((col) => (
                     <td key={col.key} className="px-4 py-3 text-[var(--ink)]">
@@ -190,7 +195,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                         {onEdit && (
                           <button
                             onClick={() => onEdit(row)}
-                            className="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300"
+                            className="text-[11px] font-semibold text-[var(--brand)] hover:underline"
                           >
                             {t('tbl.edit')}
                           </button>
@@ -198,7 +203,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                         {onDelete && (
                           <button
                             onClick={() => onDelete(row)}
-                            className="text-[11px] font-semibold text-rose-400 hover:text-rose-300"
+                            className="text-[11px] font-semibold text-rose-600 hover:underline dark:text-rose-400"
                           >
                             {t('tbl.delete')}
                           </button>
@@ -213,22 +218,23 @@ export default function DataTable<T extends Record<string, unknown>>({
         </table>
       </div>
 
+      {/* phone cards (below md) */}
       <div className="divide-y divide-[var(--line)] md:hidden">
         {rows.length === 0 ? (
           <Empty text={t('tbl.none')} />
         ) : (
           rows.map((row, i) => (
-            <div key={i} className="p-4">
-              <div className="mb-2 text-sm font-semibold text-[var(--ink)]">
+            <div key={i} className="p-3.5">
+              <div className="mb-2.5 text-sm font-bold text-[var(--ink)]">
                 {titleCol?.render ? titleCol.render(row) : String(row[cardTitleKey] ?? '—')}
               </div>
-              <dl className="space-y-1.5">
+              <dl className="space-y-2">
                 {columns
                   .filter((c) => c.key !== cardTitleKey && !c.hideOnMobile)
                   .map((col) => (
                     <div key={col.key} className="flex items-center justify-between gap-3 text-xs">
                       <dt className="shrink-0 text-[var(--dim)]">{col.label}</dt>
-                      <dd className="min-w-0 truncate text-end text-[var(--ink)]">
+                      <dd className="min-w-0 truncate text-end font-medium text-[var(--ink)]">
                         {col.render ? col.render(row) : String(row[col.key] ?? '—')}
                       </dd>
                     </div>
@@ -239,7 +245,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                   {onEdit && (
                     <button
                       onClick={() => onEdit(row)}
-                      className="flex-1 rounded-lg border border-[var(--line)] py-2 text-[11px] font-semibold text-indigo-400"
+                      className="min-h-10 flex-1 rounded-xl border border-[var(--line)] text-[12px] font-semibold text-[var(--brand)] active:bg-[var(--chip)]"
                     >
                       {t('tbl.edit')}
                     </button>
@@ -247,7 +253,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                   {onDelete && (
                     <button
                       onClick={() => onDelete(row)}
-                      className="flex-1 rounded-lg border border-[var(--line)] py-2 text-[11px] font-semibold text-rose-400"
+                      className="min-h-10 flex-1 rounded-xl border border-rose-500/30 text-[12px] font-semibold text-rose-600 active:bg-rose-500/10 dark:text-rose-400"
                     >
                       {t('tbl.delete')}
                     </button>
@@ -264,17 +270,17 @@ export default function DataTable<T extends Record<string, unknown>>({
           <button
             disabled={safePage <= 1}
             onClick={() => setPage(safePage - 1)}
-            className="rounded-lg px-3 py-1.5 transition-colors hover:bg-white/[0.06] disabled:opacity-30"
+            className="min-h-9 rounded-lg px-3 transition-colors hover:bg-[var(--chip)] active:bg-[var(--chip)] disabled:opacity-30"
           >
             {t('tbl.prev')}
           </button>
           <span className="font-mono text-[11px]">
-            {t('tbl.page')} {safePage} {t('tbl.of')} {totalPages}
+            {safePage} / {totalPages}
           </span>
           <button
             disabled={safePage >= totalPages}
             onClick={() => setPage(safePage + 1)}
-            className="rounded-lg px-3 py-1.5 transition-colors hover:bg-white/[0.06] disabled:opacity-30"
+            className="min-h-9 rounded-lg px-3 transition-colors hover:bg-[var(--chip)] active:bg-[var(--chip)] disabled:opacity-30"
           >
             {t('tbl.next')}
           </button>

@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { PanelLeft } from 'lucide-react';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { logout } from '../lib/auth';
+import { useI18n } from '../lib/i18n-context';
 
 export default function Layout({ onLogout }: { onLogout: () => void }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const { pathname } = useLocation();
+  const { t } = useI18n();
 
   useEffect(() => setMobileOpen(false), [pathname]);
 
+  /* Lock the page behind the drawer so the phone body never scrolls. */
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prev;
     };
   }, [mobileOpen]);
 
@@ -25,8 +31,9 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
   }, []);
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-[var(--bg)] p-0 lg:p-4">
-      <div className="flex min-w-0 flex-1 overflow-hidden rounded-none bg-[var(--surface)] lg:rounded-2xl lg:border lg:border-[var(--line)]">
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[var(--bg)] lg:p-4">
+      <div className="flex min-w-0 flex-1 overflow-hidden bg-[var(--surface)] lg:rounded-2xl lg:border lg:border-[var(--line)]">
+        {/* Desktop sidebar only */}
         {!collapsed && (
           <Sidebar
             mobileOpen={mobileOpen}
@@ -42,10 +49,10 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
         {collapsed && (
           <button
             onClick={() => setCollapsed(false)}
-            aria-label="Expand sidebar"
+            aria-label={t('nav.collapse')}
             className="hidden w-14 shrink-0 items-center justify-center border-e border-[var(--line)] text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] lg:flex"
           >
-            »
+            <PanelLeft className="h-4 w-4 flip-rtl" />
           </button>
         )}
 
@@ -59,7 +66,7 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Header onMenuClick={() => setMobileOpen(true)} />
-          <main className="scroll-thin flex-1 overflow-y-auto overscroll-contain px-3 pb-4 sm:px-5 lg:px-7">
+          <main className="scroll-thin flex-1 overflow-y-auto overscroll-contain px-3 pb-6 sm:px-5 sm:pb-8 lg:px-7">
             <Outlet />
           </main>
         </div>
