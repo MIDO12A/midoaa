@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { PanelLeft } from 'lucide-react';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import { BottomNav } from './BottomNav';
 import { logout } from '../lib/auth';
 import { useI18n } from '../lib/i18n-context';
 
@@ -14,7 +15,6 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
 
   useEffect(() => setMobileOpen(false), [pathname]);
 
-  /* Lock the page behind the drawer so the phone body never scrolls. */
   useEffect(() => {
     if (!mobileOpen) return;
     const prev = document.body.style.overflow;
@@ -32,8 +32,7 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
 
   return (
     <div className="flex h-[100dvh] w-full overflow-hidden bg-[var(--bg)] lg:p-4">
-      <div className="flex min-w-0 flex-1 overflow-hidden bg-[var(--surface)] lg:rounded-2xl lg:border lg:border-[var(--line)]">
-        {/* Desktop sidebar only */}
+      <div className="relative flex min-w-0 flex-1 overflow-hidden bg-[var(--surface)] lg:rounded-2xl lg:border lg:border-[var(--line)]">
         {!collapsed && (
           <Sidebar
             mobileOpen={mobileOpen}
@@ -50,7 +49,7 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
           <button
             onClick={() => setCollapsed(false)}
             aria-label={t('nav.collapse')}
-            className="hidden w-14 shrink-0 items-center justify-center border-e border-[var(--line)] text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] lg:flex"
+            className="hidden w-14 shrink-0 items-center justify-center border-e border-[var(--line)] text-[var(--dim)] transition-colors hover:bg-[var(--chip)] lg:flex"
           >
             <PanelLeft className="h-4 w-4 flip-rtl" />
           </button>
@@ -66,9 +65,11 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Header onMenuClick={() => setMobileOpen(true)} />
-          <main className="scroll-thin flex-1 overflow-y-auto overscroll-contain px-3 pb-6 sm:px-5 sm:pb-8 lg:px-7">
+          {/* bottom padding clears the fixed tab bar on phones */}
+          <main className="scroll-thin flex-1 overflow-y-auto overscroll-contain px-3 pb-24 sm:px-5 sm:pb-24 lg:px-7 lg:pb-8">
             <Outlet />
           </main>
+          <BottomNav onMore={() => setMobileOpen(true)} />
         </div>
       </div>
     </div>
