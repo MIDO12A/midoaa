@@ -18,7 +18,7 @@ export const primaryNav: NavItem[] = [
   { to: '/reports', label: 'nav.reports', icon: 'ChartColumn' },
 ];
 
-/** Everything else, grouped — the 40+ real sections of the app. */
+/** Everything else, grouped by the area of the app it administers. */
 export const navGroups: NavGroup[] = [
   {
     title: 'group.users',
@@ -61,6 +61,8 @@ export const navGroups: NavGroup[] = [
     items: [
       { to: '/design-center', label: 'nav.design', icon: 'Palette' },
       { to: '/banners', label: 'nav.banners', icon: 'SlidersHorizontal' },
+      { to: '/banner-rotator', label: 'nav.bannerRotator', icon: 'RotateCw' },
+      { to: '/gift-banners', label: 'nav.giftBanners', icon: 'ImagePlus' },
       { to: '/emojis', label: 'nav.emojis', icon: 'Smile' },
       { to: '/notifications', label: 'nav.notifications', icon: 'Bell' },
       { to: '/app-updates', label: 'nav.updates', icon: 'Rocket' },
@@ -70,6 +72,8 @@ export const navGroups: NavGroup[] = [
     title: 'group.system',
     items: [
       { to: '/admins', label: 'nav.admins', icon: 'Shield' },
+      { to: '/audit', label: 'nav.audit', icon: 'History' },
+      { to: '/admin-reports', label: 'nav.adminReports', icon: 'ClipboardList' },
       { to: '/permissions', label: 'nav.permissions', icon: 'KeyRound' },
       { to: '/error-analysis', label: 'nav.errors', icon: 'Bug' },
       { to: '/settings', label: 'nav.settings', icon: 'Settings' },

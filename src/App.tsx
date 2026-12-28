@@ -18,6 +18,7 @@ import GiftArt from './pages/GiftArt';
 import Media from './pages/Media';
 import Admins from './pages/Admins';
 import Levels from './pages/Levels';
+import AuditLog from './pages/AuditLog';
 
 export default function App() {
   const [authed, setAuthed] = useState(isAuthed());
@@ -43,14 +44,18 @@ export default function App() {
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/settings/:tab" element={<Settings />} />
                 <Route path="/banners" element={<Banners />} />
+                <Route path="/banner-rotator" element={<Banners />} />
                 <Route path="/gift-art" element={<GiftArt />} />
                 <Route path="/gift-items" element={<GiftArt />} />
+                <Route path="/gift-banners" element={<GiftArt />} />
                 <Route path="/media" element={<Media />} />
                 <Route path="/admins" element={<Admins />} />
                 <Route path="/super-admin" element={<Admins />} />
                 <Route path="/levels" element={<Levels />} />
                 <Route path="/store" element={<Levels />} />
                 <Route path="/notifications" element={<Levels />} />
+                <Route path="/audit" element={<AuditLog />} />
+                <Route path="/admin-reports" element={<AuditLog />} />
                 <Route path="*" element={<Section />} />
               </Route>
             </Routes>
