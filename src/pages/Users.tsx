@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useI18n } from '../lib/i18n-context';
 import { useToast } from '../lib/toast';
-import { PageHead, Badge } from '../components/ui';
+import { Badge } from '../components/ui';
 import { Modal, Field } from '../components/Modal';
 import DataTable, { type Column } from '../components/DataTable';
 import { users as seed, type UserRow } from '../lib/data';
-import { formatNumber } from '../lib/format';
+import { formatNumber, avatarTint, initials } from '../lib/format';
 import type { Dict } from '../lib/i18n';
 
 const STATUSES = ['active', 'pending', 'banned', 'inactive'];
@@ -30,7 +30,6 @@ export default function Users() {
   const [rows, setRows] = useState<UserRow[]>(seed);
   const [status, setStatus] = useState('');
   const [country, setCountry] = useState('');
-
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<UserRow | null>(null);
   const [form, setForm] = useState<UserRow>(blank());
@@ -40,7 +39,7 @@ export default function Users() {
     (u) => (!status || u.status === status) && (!country || u.country === country),
   );
 
-  const statusTone: Record<string, 'good' | 'warn' | 'bad' | 'neutral'> = {
+  const tone: Record<string, 'good' | 'warn' | 'bad' | 'neutral'> = {
     active: 'good',
     pending: 'warn',
     banned: 'bad',
@@ -88,9 +87,12 @@ export default function Users() {
       sortable: true,
       render: (u) => (
         <div className="flex items-center gap-2.5">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-tr from-indigo-500/70 to-violet-500/70 text-[10px] font-bold text-white">
-            {(u.name.trim().charAt(0) || '?').toUpperCase()}
-          </div>
+          <span
+            style={{ background: avatarTint(u.name || '?') }}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white"
+          >
+            {initials(u.name || '?')}
+          </span>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 truncate font-semibold">
               {u.name || '—'}
@@ -119,9 +121,7 @@ export default function Users() {
       key: 'status',
       label: t('tbl.status'),
       sortable: true,
-      render: (u) => (
-        <Badge tone={statusTone[u.status]}>{t(`status.${u.status}` as keyof Dict)}</Badge>
-      ),
+      render: (u) => <Badge tone={tone[u.status]}>{t(`status.${u.status}` as keyof Dict)}</Badge>,
     },
     {
       key: 'joined',
@@ -136,19 +136,21 @@ export default function Users() {
 
   return (
     <>
-      <PageHead
-        title={t('page.users.title')}
-        sub={t('page.users.sub')}
-        right={
-          <button
-            onClick={openAdd}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition-transform active:scale-[0.98]"
-          >
-            <Plus className="h-4 w-4" />
-            {t('add.new')}
-          </button>
-        }
-      />
+      <div className="mb-4 mt-1 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+            {t('nav.users')}
+          </h1>
+          <p className="mt-1 text-[13px] text-[var(--dim)]">{t('page.users.sub')}</p>
+        </div>
+        <button
+          onClick={openAdd}
+          className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-transform active:scale-[0.98]"
+        >
+          <Plus className="h-4 w-4" />
+          {t('add.new')}
+        </button>
+      </div>
 
       <DataTable
         columns={columns}
@@ -158,115 +160,62 @@ export default function Users() {
         onEdit={(r) => openEdit(r as unknown as UserRow)}
         onDelete={(r) => setConfirm(r as unknown as UserRow)}
         filters={[
-          {
-            label: t('filter.status'),
-            options: STATUSES,
-            value: status,
-            onChange: setStatus,
-          },
+          { label: t('filter.status'), options: STATUSES, value: status, onChange: setStatus },
           { label: t('filter.country'), options: countries, value: country, onChange: setCountry },
         ]}
       />
 
-      {/* add / edit */}
       <Modal
         open={open}
         title={editing ? t('form.editUser') : t('form.addUser')}
         onClose={() => setOpen(false)}
         footer={
           <>
-            <button
-              onClick={save}
-              className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/20"
-            >
+            <button onClick={save} className="flex-1 rounded-xl bg-[var(--brand)] py-2.5 text-xs font-bold text-white">
               {t('form.save')}
             </button>
             <button
               onClick={() => setOpen(false)}
-              className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)] hover:text-[var(--ink)]"
+              className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)]"
             >
               {t('form.cancel')}
             </button>
           </>
         }
       >
-        <Field
-          label={t('form.name')}
-          value={form.name}
-          onChange={(v) => setForm((f) => ({ ...f, name: v }))}
-        />
-        <Field
-          label="Email"
-          type="email"
-          value={form.email}
-          onChange={(v) => setForm((f) => ({ ...f, email: v }))}
-        />
-        <Field
-          label={t('tbl.id')}
-          value={form.uid}
-          onChange={(v) => setForm((f) => ({ ...f, uid: v }))}
-        />
-        <Field
-          label={t('tbl.country')}
-          value={form.country}
-          onChange={(v) => setForm((f) => ({ ...f, country: v }))}
-        />
-        <Field
-          label={t('tbl.level')}
-          type="number"
-          value={String(form.level)}
-          onChange={(v) => setForm((f) => ({ ...f, level: Number(v) || 0 }))}
-        />
-        <Field
-          label={t('tbl.coins')}
-          type="number"
-          value={String(form.coins)}
-          onChange={(v) => setForm((f) => ({ ...f, coins: Number(v) || 0 }))}
-        />
-        <Field
-          label={t('tbl.status')}
-          type="select"
-          options={STATUSES}
-          value={form.status}
-          onChange={(v) => setForm((f) => ({ ...f, status: v as UserRow['status'] }))}
-        />
-
+        <Field label={t('form.name')} value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} />
+        <Field label={t('form.email')} type="email" value={form.email} onChange={(v) => setForm((f) => ({ ...f, email: v }))} />
+        <Field label={t('form.uid')} value={form.uid} onChange={(v) => setForm((f) => ({ ...f, uid: v }))} />
+        <Field label={t('form.country')} value={form.country} onChange={(v) => setForm((f) => ({ ...f, country: v }))} />
+        <Field label={t('form.level')} type="number" value={String(form.level)} onChange={(v) => setForm((f) => ({ ...f, level: Number(v) || 0 }))} />
+        <Field label={t('form.coins')} type="number" value={String(form.coins)} onChange={(v) => setForm((f) => ({ ...f, coins: Number(v) || 0 }))} />
+        <Field label={t('form.status')} type="select" options={STATUSES} value={form.status} onChange={(v) => setForm((f) => ({ ...f, status: v as UserRow['status'] }))} />
         <label className="flex cursor-pointer items-center gap-2.5 pt-1">
-          <input
-            type="checkbox"
-            checked={form.vip}
-            onChange={(e) => setForm((f) => ({ ...f, vip: e.target.checked }))}
-            className="h-4 w-4 accent-indigo-600"
-          />
-          <span className="text-xs font-semibold text-[var(--ink)]">{t('status.vip')}</span>
+          <input type="checkbox" checked={form.vip} onChange={(e) => setForm((f) => ({ ...f, vip: e.target.checked }))} className="h-4 w-4 accent-indigo-600" />
+          <span className="text-xs font-semibold text-[var(--ink)]">{t('form.vip')}</span>
         </label>
       </Modal>
 
-      {/* delete confirmation */}
       <Modal
         open={!!confirm}
         title={t('form.confirmDelete')}
         onClose={() => setConfirm(null)}
         footer={
           <>
-            <button
-              onClick={remove}
-              className="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white"
-            >
+            <button onClick={remove} className="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white">
               {t('form.delete')}
             </button>
             <button
               onClick={() => setConfirm(null)}
-              className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)] hover:text-[var(--ink)]"
+              className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)]"
             >
               {t('form.cancel')}
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-[var(--ink)]">
-          {t('form.deleteBody')}{' '}
-          <strong>{confirm?.name || confirm?.uid}</strong>؟
+        <p className="text-sm text-[var(--ink)]">
+          {t('form.deleteBody')} <strong>{confirm?.name || confirm?.uid}</strong>؟
         </p>
       </Modal>
     </>
