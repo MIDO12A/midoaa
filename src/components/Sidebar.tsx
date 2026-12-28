@@ -16,19 +16,17 @@ const ICONS: Record<string, LucideIcon> = {
   Volume2, Bell, Rocket, Shield, KeyRound, History, Settings,
 };
 
-function Logo({ compact = false }: { compact?: boolean }) {
+function Logo() {
   const { t } = useI18n();
   return (
     <div className="flex items-center gap-2.5">
       <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-black text-white shadow-lg shadow-indigo-600/25">
         A
       </div>
-      {!compact && (
-        <div className="min-w-0 leading-tight">
-          <div className="truncate text-sm font-bold text-[var(--ink)]">{t('app.name')}</div>
-          <div className="truncate text-[10px] font-medium text-[var(--dim)]">{t('app.subtitle')}</div>
-        </div>
-      )}
+      <div className="min-w-0 leading-tight">
+        <div className="truncate text-sm font-bold text-[var(--ink)]">{t('app.name')}</div>
+        <div className="truncate text-[10px] font-medium text-[var(--dim)]">{t('app.subtitle')}</div>
+      </div>
     </div>
   );
 }
@@ -154,10 +152,10 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Mobile drawer */}
+      {/* Mobile drawer — inert while closed so it is unreachable and unfocusable */}
       <aside
         id="mobile-nav"
-        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
         className={`fixed inset-y-0 z-50 flex w-72 max-w-[82vw] flex-col border-[var(--line)] bg-[var(--surface)] shadow-2xl transition-transform duration-300 ease-out lg:hidden ${side} ${
           mobileOpen ? 'translate-x-0' : hidden
         } ${lang === 'ar' ? 'border-s' : 'border-e'}`}
