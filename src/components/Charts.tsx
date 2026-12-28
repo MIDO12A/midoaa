@@ -69,7 +69,7 @@ export function ActivityChart({ data }: { data: DayPoint[] }) {
               <text x={p.x} y={H - 6} textAnchor="middle" className="fill-[var(--dim)]" fontSize="10">
                 {p.d.label}
               </text>
-            ))}
+            )}
           </g>
         ))}
       </svg>
