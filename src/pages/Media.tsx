@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react';
 import { Trash2, Copy, Check, Search, X, Download } from 'lucide-react';
 import { useI18n } from '../lib/i18n-context';
 import { useToast } from '../lib/toast';
-import { useCollection } from '../lib/store';
+import { useCollection, newId } from '../lib/store';
 import { DropArea, FileList } from '../components/ImageUpload';
-import { newId } from '../lib/store';
 
 const INPUT =
   'w-full rounded-xl border border-[var(--line)] bg-[var(--chip)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--dim)] focus:border-[var(--brand)] focus:outline-none';
@@ -20,7 +19,8 @@ interface MediaRow {
 export default function Media() {
   const { t } = useI18n();
   const { push } = useToast();
-  const media = useCollection<MediaRow>('data:mediaLib', []);
+  // useCollection returns an object — destructure its fields, not a tuple.
+  const { items, add, remove, setItems } = useCollection<MediaRow>('data:mediaLib', []);
 
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
@@ -28,10 +28,10 @@ export default function Media() {
 
   const data = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? media.items.filter((f) => f.name.toLowerCase().includes(q)) : media.items;
-  }, [media.items, query]);
+    return q ? items.filter((f) => f.name.toLowerCase().includes(q)) : items;
+  }, [items, query]);
 
-  const totalSize = media.items.reduce((s, f) => s + f.size, 0);
+  const totalSize = items.reduce((s, f) => s + f.size, 0);
 
   return (
     <>
@@ -43,15 +43,15 @@ export default function Media() {
           <p className="mt-1 text-[12px] text-[var(--dim)] sm:text-[13px]">{t('media.sub')}</p>
         </div>
         <span className="rounded-xl border border-[var(--line)] px-3.5 py-2 text-[11px] font-bold text-[var(--dim)]">
-          {media.items.length} {t('tbl.items')} · {(totalSize / 1024 / 1024).toFixed(1)} MB
+          {items.length} {t('tbl.items')} · {(totalSize / 1024 / 1024).toFixed(1)} MB
         </span>
       </div>
 
       <div className="mb-4">
-        <DropArea onFiles={(files) => files.forEach((f) => media.add({ id: newId(), ...f }))} />
+        <DropArea onFiles={(files) => files.forEach((f) => add({ id: newId(), ...f }))} />
       </div>
 
-      {media.items.length > 0 && (
+      {items.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1 basis-full sm:basis-auto sm:max-w-xs">
             <Search className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--dim)]" />
@@ -74,7 +74,7 @@ export default function Media() {
           </div>
           <button
             onClick={() => {
-              media.setItems([]);
+              setItems([]);
               push(t('up.cleared'), 'bad');
             }}
             className="ms-auto inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 px-3 py-2 text-[11px] font-bold text-rose-600 dark:text-rose-400"
@@ -85,7 +85,7 @@ export default function Media() {
         </div>
       )}
 
-      <FileList files={data} onRemove={media.remove} />
+      <FileList files={data} onRemove={remove} />
 
       {data.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
