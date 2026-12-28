@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { ImageIcon, Trash2, Upload } from 'lucide-react';
 import { useI18n } from '../lib/i18n-context';
 import { humanSize, useFilePicker } from '../lib/upload';
@@ -9,14 +9,12 @@ export function ImageSlot({
   url,
   onChange,
   aspect = '16 / 9',
-  accept = 'image/*',
   hint,
 }: {
   label: string;
   url?: string;
   onChange: (url: string, meta?: { name: string; size: number }) => void;
   aspect?: string;
-  accept?: string;
   hint?: string;
 }) {
   const { t } = useI18n();
@@ -67,7 +65,7 @@ export function ImageSlot({
       </div>
 
       {hint && <p className="mt-1 text-[10px] text-[var(--dim)]">{hint}</p>}
-      <Input accept={accept} />
+      <Input />
     </div>
   );
 }
@@ -114,7 +112,7 @@ export function DropArea({
       >
         {busy ? t('up.reading') : t('up.chooseFiles')}
       </button>
-      <Input accept="image/*" />
+      <Input />
     </div>
   );
 }
@@ -126,9 +124,10 @@ export function FileList({
 }: {
   files: { id: string; name: string; size: number; url: string; type: string }[];
   onRemove: (id: string) => void;
-}): ReactNode {
+}) {
   const { t } = useI18n();
-  if (files.length === 0) return <p className="py-4 text-center text-[11px] text-[var(--dim)]">{t('up.none')}</p>;
+  if (files.length === 0)
+    return <p className="py-4 text-center text-[11px] text-[var(--dim)]">{t('up.none')}</p>;
 
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -152,5 +151,35 @@ export function FileList({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A generic text input used across the settings surfaces. */
+export function TextInput({
+  label,
+  value,
+  onChange,
+  type = 'text',
+  hint,
+}: {
+  label: string;
+  value: string | number;
+  onChange: (v: string) => void;
+  type?: string;
+  hint?: string;
+}) {
+  return (
+    <label className="mb-3 block">
+      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[var(--dim)]">
+        {label}
+      </span>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-xl border border-[var(--line)] bg-[var(--chip)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--dim)] focus:border-[var(--brand)] focus:outline-none"
+      />
+      {hint && <span className="mt-1 block text-[10px] text-[var(--dim)]">{hint}</span>}
+    </label>
   );
 }
