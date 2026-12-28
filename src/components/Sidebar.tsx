@@ -53,7 +53,7 @@ function Row({
         `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-colors ${
           isActive
             ? 'bg-[var(--chip)] font-semibold text-[var(--ink)]'
-            : 'text-[var(--dim)] hover:bg-[var(--chip)] hover:text-[var(--ink)]'
+            : 'text-[var(--dim)] hover:bg-[var(--chip)] hover:text-[var(--ink)] active:bg-[var(--chip)]'
         }`
       }
     >
@@ -101,13 +101,13 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search.nav')}
             aria-label={t('search.nav')}
-            className="w-full rounded-xl bg-[var(--chip)] py-2 pe-8 ps-9 text-xs text-[var(--ink)] placeholder:text-[var(--dim)] focus:outline-none"
+            className="w-full rounded-xl bg-[var(--chip)] py-2.5 pe-8 ps-9 text-xs text-[var(--ink)] placeholder:text-[var(--dim)] focus:outline-none"
           />
           {q && (
             <button
               onClick={() => setQuery('')}
               aria-label={t('close')}
-              className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--dim)] hover:text-[var(--ink)]"
+              className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-[var(--dim)] hover:text-[var(--ink)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -135,12 +135,10 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
               <button
                 onClick={() => setClosed((c) => ({ ...c, [group.title]: !c[group.title] }))}
                 aria-expanded={!isClosed}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[var(--dim)] transition-colors hover:text-[var(--ink)]"
               >
                 <span className="truncate">{t(group.title as keyof Dict)}</span>
-                <Plus
-                  className={`h-3 w-3 shrink-0 transition-transform ${isClosed ? '' : 'rotate-45'}`}
-                />
+                <Plus className={`h-3 w-3 shrink-0 transition-transform ${isClosed ? '' : 'rotate-45'}`} />
               </button>
               {!isClosed && (
                 <ul className="mt-1 space-y-0.5">
@@ -156,7 +154,8 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
         })}
       </nav>
 
-      <div className="shrink-0 p-3">
+      {/* Tip card — hidden on short phone screens to save room */}
+      <div className="hidden shrink-0 p-3 lg:block">
         <div className="rounded-2xl bg-[var(--chip)] p-4 text-center">
           <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-amber-300 text-lg shadow-sm">
             💡
@@ -165,7 +164,7 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
           <p className="mt-1 text-[11px] leading-relaxed text-[var(--dim)]">{t('aside.body')}</p>
           <NavLink
             to="/notifications"
-            className="mt-3 block w-full rounded-xl bg-[var(--surface)] px-3 py-2 text-[11px] font-semibold text-[var(--ink)] shadow-sm transition-colors hover:brightness-95"
+            className="mt-3 block w-full rounded-xl bg-[var(--surface)] px-3 py-2 text-[11px] font-semibold text-[var(--ink)] shadow-sm"
           >
             {t('aside.cta')}
           </NavLink>
@@ -192,17 +191,18 @@ export default function Sidebar({
 
   return (
     <>
+      {/* phone drawer */}
       <aside
         id="mobile-nav"
         inert={!mobileOpen}
-        className={`fixed inset-y-0 z-50 flex w-72 max-w-[82vw] flex-col border-[var(--line)] bg-[var(--surface)] transition-transform duration-300 ease-out lg:hidden ${side} ${
+        className={`fixed inset-y-0 z-50 flex w-[86vw] max-w-xs flex-col bg-[var(--surface)] shadow-2xl transition-transform duration-300 ease-out lg:hidden ${side} ${
           mobileOpen ? 'translate-x-0' : hidden
-        } ${lang === 'ar' ? 'border-s' : 'border-e'}`}
+        }`}
       >
         <button
           onClick={onMobileClose}
           aria-label={t('close')}
-          className="absolute end-3 top-4 rounded-lg p-2 text-[var(--dim)] transition-colors hover:bg-[var(--chip)]"
+          className="absolute end-3 top-4 z-10 grid h-9 w-9 place-items-center rounded-lg text-[var(--dim)] transition-colors hover:bg-[var(--chip)] active:bg-[var(--chip)]"
         >
           <X className="h-5 w-5" />
         </button>
@@ -210,7 +210,7 @@ export default function Sidebar({
         <div className="pb-safe shrink-0 border-t border-[var(--line)] p-3">
           <button
             onClick={onLogout}
-            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-rose-500 transition-colors hover:bg-rose-500/10"
+            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-rose-600 transition-colors hover:bg-rose-500/10 active:bg-rose-500/10 dark:text-rose-400"
           >
             <LogOut className="h-[18px] w-[18px] shrink-0" />
             <span>{t('sign.out')}</span>
@@ -218,6 +218,7 @@ export default function Sidebar({
         </div>
       </aside>
 
+      {/* desktop sidebar */}
       <aside
         className={`hidden w-64 shrink-0 flex-col bg-[var(--surface)] lg:flex ${
           lang === 'ar' ? 'border-s' : 'border-e'
@@ -227,7 +228,7 @@ export default function Sidebar({
         <div className="shrink-0 border-t border-[var(--line)] p-3">
           <button
             onClick={onLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-[var(--dim)] transition-colors hover:bg-rose-500/10 hover:text-rose-500"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-[var(--dim)] transition-colors hover:bg-rose-500/10 hover:text-rose-600"
           >
             <LogOut className="h-[18px] w-[18px] shrink-0" />
             <span>{t('sign.out')}</span>

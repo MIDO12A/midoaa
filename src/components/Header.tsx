@@ -1,7 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import {
-  Search, Menu, Calendar, MessageSquare, Bell, ChevronDown,
-  Sun, Moon, Languages, Check,
+  Search, Menu, Bell, Sun, Moon, Languages, Check, User,
 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useI18n } from '../lib/i18n-context';
@@ -30,8 +29,10 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const { pathname } = useLocation();
 
   const [langOpen, setLangOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const ref = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -41,7 +42,14 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
     return () => document.removeEventListener('mousedown', onDoc);
   }, []);
 
-  useEffect(() => setQuery(''), [pathname]);
+  useEffect(() => {
+    setQuery('');
+    setSearchOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (searchOpen) inputRef.current?.focus();
+  }, [searchOpen]);
 
   const current = allNav.find((n) => n.to === pathname);
   const title = current ? t(current.label as keyof Dict) : t('nav.dashboard');
@@ -49,22 +57,27 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const results = (() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return allNav
-      .filter((n) => t(n.label as keyof Dict).toLowerCase().includes(q))
-      .slice(0, 7);
+    return allNav.filter((n) => t(n.label as keyof Dict).toLowerCase().includes(q)).slice(0, 7);
   })();
 
   return (
-    <header className="relative z-30 shrink-0 bg-[var(--surface)]">
-      <div className="flex h-16 items-center gap-3 px-3 sm:px-5 lg:px-7">
+    <header className="relative z-30 shrink-0 border-b border-[var(--line)] bg-[var(--surface)] lg:border-0">
+      <div className="flex h-14 items-center gap-2 px-2 sm:h-16 sm:gap-3 sm:px-5 lg:px-7">
+        {/* hamburger — phones and tablets */}
         <button
           onClick={onMenuClick}
           aria-label={t('nav.menu')}
-          className="-ms-1 rounded-xl p-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--chip)] lg:hidden"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[var(--ink)] transition-colors hover:bg-[var(--chip)] active:bg-[var(--chip)] lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
 
+        {/* page title — always visible so the phone shows where you are */}
+        <h1 className="min-w-0 flex-1 truncate text-[15px] font-bold text-[var(--ink)] sm:hidden">
+          {title}
+        </h1>
+
+        {/* search — desktop inline */}
         <div className="relative hidden min-w-0 flex-1 items-center sm:flex">
           <Search className="pointer-events-none absolute start-4 h-4 w-4 text-[var(--dim)]" />
           <input
@@ -94,37 +107,32 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
           )}
         </div>
 
-        <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <span className="me-1 hidden text-[12px] text-[var(--dim)] xl:inline">{title}</span>
-
+        <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+          {/* search toggle — phones */}
           <button
-            aria-label={t('nav.calendar')}
-            className="hidden rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:block"
+            onClick={() => setSearchOpen((s) => !s)}
+            aria-label={t('search')}
+            className="grid h-10 w-10 place-items-center rounded-xl text-[var(--dim)] transition-colors hover:bg-[var(--chip)] active:bg-[var(--chip)] sm:hidden"
           >
-            <Calendar className="h-[18px] w-[18px]" />
-          </button>
-          <button
-            aria-label={t('nav.messages')}
-            className="hidden rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:block"
-          >
-            <MessageSquare className="h-[18px] w-[18px]" />
-          </button>
-          <button
-            aria-label={t('nav.notifications')}
-            className="relative rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)]"
-          >
-            <Bell className="h-[18px] w-[18px]" />
-            <span className="absolute end-2 top-2 grid h-3.5 w-3.5 place-items-center rounded-full bg-rose-500 text-[8px] font-bold text-white">
-              5
-            </span>
+            <Search className="h-[18px] w-[18px]" />
           </button>
 
           <button
             onClick={toggle}
             aria-label={theme === 'light' ? t('settings.dark') : t('settings.light')}
-            className="rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)]"
+            className="grid h-10 w-10 place-items-center rounded-xl text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] active:bg-[var(--chip)]"
           >
             {theme === 'light' ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
+          </button>
+
+          <button
+            aria-label={t('nav.notifications')}
+            className="relative grid h-10 w-10 place-items-center rounded-xl text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] active:bg-[var(--chip)]"
+          >
+            <Bell className="h-[18px] w-[18px]" />
+            <span className="absolute end-1.5 top-1.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-rose-500 text-[8px] font-bold text-white">
+              5
+            </span>
           </button>
 
           <div ref={ref} className="relative">
@@ -132,10 +140,10 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
               onClick={() => setLangOpen((o) => !o)}
               aria-label={t('settings.language')}
               aria-expanded={langOpen}
-              className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold uppercase text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:flex"
+              className="grid h-10 w-10 place-items-center rounded-xl text-[11px] font-bold uppercase text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:flex sm:w-auto sm:gap-1.5 sm:px-3"
             >
-              <Languages className="h-4 w-4" />
-              {lang}
+              <Languages className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">{lang}</span>
             </button>
             {langOpen && (
               <div className="anim-pop absolute end-0 z-50 mt-2 min-w-[9rem] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--elevated)] shadow-xl">
@@ -163,17 +171,49 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
 
           <button
             onClick={() => push(t('toast.soon'), 'info')}
-            className="flex items-center gap-2.5 rounded-full pe-1 ps-1 sm:pe-2"
+            aria-label={t('admin.role')}
+            className="ms-0.5 grid h-10 w-10 place-items-center rounded-full sm:ms-1"
           >
-            <span className="hidden text-end leading-tight lg:block">
-              <span className="block text-[13px] font-bold text-[var(--ink)]">Admin</span>
-              <span className="block text-[10px] text-[var(--dim)]">{t('admin.role')}</span>
-            </span>
-            <Avatar name="Admin" size={36} />
-            <ChevronDown className="hidden h-4 w-4 text-[var(--dim)] sm:block" />
+            <Avatar name="Admin" size={32} />
           </button>
         </div>
       </div>
+
+      {/* search bar — phones, opens under the header */}
+      {searchOpen && (
+        <div className="anim-in border-t border-[var(--line)] px-3 py-2.5 sm:hidden">
+          <div className="relative">
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--dim)]" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && setSearchOpen(false)}
+              placeholder={t('search.anything')}
+              aria-label={t('search.anything')}
+              className="w-full rounded-xl bg-[var(--chip)] py-2.5 pe-4 ps-10 text-[13px] text-[var(--ink)] placeholder:text-[var(--dim)] focus:outline-none"
+            />
+          </div>
+          {query.trim() && (
+            <div className="mt-2 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--elevated)]">
+              {results.length === 0 ? (
+                <p className="px-4 py-4 text-center text-xs text-[var(--dim)]">{t('no.results')}</p>
+              ) : (
+                results.map((r) => (
+                  <a
+                    key={r.to}
+                    href={r.to}
+                    onClick={() => setSearchOpen(false)}
+                    className="block border-b border-[var(--line)] px-4 py-3 text-xs text-[var(--ink)] last:border-0 hover:bg-[var(--chip)]"
+                  >
+                    {t(r.label as keyof Dict)}
+                  </a>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </header>
   );
 }
