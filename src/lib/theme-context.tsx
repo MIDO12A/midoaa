@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-type Theme = 'dark' | 'light';
+type Theme = 'light' | 'dark';
 
 interface ThemeValue {
   theme: Theme;
@@ -8,12 +8,12 @@ interface ThemeValue {
   setTheme: (t: Theme) => void;
 }
 
-const Ctx = createContext<ThemeValue>({ theme: 'dark', toggle: () => {}, setTheme: () => {} });
+const Ctx = createContext<ThemeValue>({ theme: 'light', toggle: () => {}, setTheme: () => {} });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     const s = localStorage.getItem('admin_theme');
-    return s === 'light' ? 'light' : 'dark';
+    return s === 'dark' ? 'dark' : 'light';
   });
 
   useEffect(() => {
