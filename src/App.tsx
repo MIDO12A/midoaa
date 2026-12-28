@@ -19,6 +19,7 @@ import Media from './pages/Media';
 import Admins from './pages/Admins';
 import Levels from './pages/Levels';
 import AuditLog from './pages/AuditLog';
+import Agencies from './pages/Agencies';
 
 export default function App() {
   const [authed, setAuthed] = useState(isAuthed());
@@ -56,6 +57,8 @@ export default function App() {
                 <Route path="/notifications" element={<Levels />} />
                 <Route path="/audit" element={<AuditLog />} />
                 <Route path="/admin-reports" element={<AuditLog />} />
+                <Route path="/agencies" element={<Agencies />} />
+                <Route path="/agency" element={<Agencies />} />
                 <Route path="*" element={<Section />} />
               </Route>
             </Routes>
