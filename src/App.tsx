@@ -12,6 +12,12 @@ import Users from './pages/Users';
 import Rooms from './pages/Rooms';
 import Gifts from './pages/Gifts';
 import Section from './pages/Section';
+import Settings from './pages/Settings';
+import Banners from './pages/Banners';
+import GiftArt from './pages/GiftArt';
+import Media from './pages/Media';
+import Admins from './pages/Admins';
+import Levels from './pages/Levels';
 
 export default function App() {
   const [authed, setAuthed] = useState(isAuthed());
@@ -29,14 +35,22 @@ export default function App() {
               <Route
                 element={authed ? <Layout onLogout={() => setAuthed(false)} /> : <Navigate to="/login" replace />}
               >
-                {/* the five primary destinations */}
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/users" element={<Users />} />
                 <Route path="/rooms" element={<Rooms />} />
                 <Route path="/gifts" element={<Gifts />} />
                 <Route path="/reports" element={<Analytics />} />
-
-                {/* every other section renders the shared section screen */}
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/settings/:tab" element={<Settings />} />
+                <Route path="/banners" element={<Banners />} />
+                <Route path="/gift-art" element={<GiftArt />} />
+                <Route path="/gift-items" element={<GiftArt />} />
+                <Route path="/media" element={<Media />} />
+                <Route path="/admins" element={<Admins />} />
+                <Route path="/super-admin" element={<Admins />} />
+                <Route path="/levels" element={<Levels />} />
+                <Route path="/store" element={<Levels />} />
+                <Route path="/notifications" element={<Levels />} />
                 <Route path="*" element={<Section />} />
               </Route>
             </Routes>
