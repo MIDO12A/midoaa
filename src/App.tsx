@@ -20,6 +20,8 @@ import Admins from './pages/Admins';
 import Levels from './pages/Levels';
 import AuditLog from './pages/AuditLog';
 import Agencies from './pages/Agencies';
+import Games from './pages/Games';
+import Moderation from './pages/Moderation';
 
 export default function App() {
   const [authed, setAuthed] = useState(isAuthed());
@@ -59,6 +61,12 @@ export default function App() {
                 <Route path="/admin-reports" element={<AuditLog />} />
                 <Route path="/agencies" element={<Agencies />} />
                 <Route path="/agency" element={<Agencies />} />
+                <Route path="/games" element={<Games />} />
+                <Route path="/game-pool" element={<Games />} />
+                <Route path="/events" element={<Games />} />
+                <Route path="/policies" element={<Games />} />
+                <Route path="/moderation" element={<Moderation />} />
+                <Route path="/content-review" element={<Moderation />} />
                 <Route path="*" element={<Section />} />
               </Route>
             </Routes>

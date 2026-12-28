@@ -9,7 +9,6 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** The five top-level destinations, mirroring the reference sidebar. */
 export const primaryNav: NavItem[] = [
   { to: '/', label: 'nav.dashboard', icon: 'Grid2x2' },
   { to: '/users', label: 'nav.users', icon: 'Users' },
@@ -18,7 +17,6 @@ export const primaryNav: NavItem[] = [
   { to: '/reports', label: 'nav.reports', icon: 'ChartColumn' },
 ];
 
-/** Everything else, grouped by the area of the app it administers. */
 export const navGroups: NavGroup[] = [
   {
     title: 'group.users',
@@ -43,7 +41,8 @@ export const navGroups: NavGroup[] = [
     title: 'group.rooms',
     items: [
       { to: '/room-cup', label: 'nav.roomCup', icon: 'Trophy' },
-      { to: '/game-pool', label: 'nav.gamePool', icon: 'Gamepad2' },
+      { to: '/games', label: 'nav.games', icon: 'Gamepad2' },
+      { to: '/events', label: 'nav.events', icon: 'CalendarDays' },
       { to: '/backgrounds', label: 'nav.backgrounds', icon: 'Image' },
       { to: '/audio-settings', label: 'nav.audioSettings', icon: 'Volume2' },
     ],
@@ -71,6 +70,8 @@ export const navGroups: NavGroup[] = [
   {
     title: 'group.system',
     items: [
+      { to: '/moderation', label: 'nav.moderation', icon: 'ShieldCheck' },
+      { to: '/policies', label: 'nav.policies', icon: 'ScrollText' },
       { to: '/admins', label: 'nav.admins', icon: 'Shield' },
       { to: '/audit', label: 'nav.audit', icon: 'History' },
       { to: '/admin-reports', label: 'nav.adminReports', icon: 'ClipboardList' },
@@ -81,5 +82,4 @@ export const navGroups: NavGroup[] = [
   },
 ];
 
-/** Flat lookup used by the header to title the current page. */
 export const allNav: NavItem[] = [...primaryNav, ...navGroups.flatMap((g) => g.items)];
