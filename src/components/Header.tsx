@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import {
-  Search, Menu, Bell, Sun, Moon, Languages, Check, User,
+  Search, Menu, Bell, Sun, Moon, Languages, Check, PanelLeft,
 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useI18n } from '../lib/i18n-context';
@@ -22,7 +22,15 @@ export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   );
 }
 
-export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
+export default function Header({
+  onMenuClick,
+  onSidebarToggle,
+  railOpen,
+}: {
+  onMenuClick: () => void;
+  onSidebarToggle: () => void;
+  railOpen: boolean;
+}) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const { push } = useToast();
@@ -63,7 +71,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
   return (
     <header className="relative z-30 shrink-0 border-b border-[var(--line)] bg-[var(--surface)] lg:border-0">
       <div className="flex h-14 items-center gap-2 px-2 sm:h-16 sm:gap-3 sm:px-5 lg:px-7">
-        {/* hamburger — phones and tablets */}
+        {/* Phone: open the drawer */}
         <button
           onClick={onMenuClick}
           aria-label={t('nav.menu')}
@@ -72,12 +80,21 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
           <Menu className="h-5 w-5" />
         </button>
 
-        {/* page title — always visible so the phone shows where you are */}
+        {/* Desktop: show or hide the sidebar */}
+        <button
+          onClick={onSidebarToggle}
+          aria-label={railOpen ? t('nav.collapse') : t('nav.open')}
+          title={railOpen ? t('nav.collapse') : t('nav.open')}
+          className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] lg:grid"
+        >
+          <PanelLeft className="h-[18px] w-[18px] flip-rtl" />
+        </button>
+
+        {/* Phone: current page name */}
         <h1 className="min-w-0 flex-1 truncate text-[15px] font-bold text-[var(--ink)] sm:hidden">
           {title}
         </h1>
 
-        {/* search — desktop inline */}
         <div className="relative hidden min-w-0 flex-1 items-center sm:flex">
           <Search className="pointer-events-none absolute start-4 h-4 w-4 text-[var(--dim)]" />
           <input
@@ -108,7 +125,6 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         </div>
 
         <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-          {/* search toggle — phones */}
           <button
             onClick={() => setSearchOpen((s) => !s)}
             aria-label={t('search')}
@@ -179,7 +195,6 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         </div>
       </div>
 
-      {/* search bar — phones, opens under the header */}
       {searchOpen && (
         <div className="anim-in border-t border-[var(--line)] px-3 py-2.5 sm:hidden">
           <div className="relative">
