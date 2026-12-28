@@ -1,6 +1,3 @@
-import { usePersisted } from './store';
-import { newId } from './store';
-
 export interface UploadTarget {
   id: string;
   name: string;
@@ -68,6 +65,28 @@ export interface NotificationRow {
   status: string;
 }
 
+export interface GatewayRow {
+  id: string;
+  name: string;
+  provider: string;
+  key: string;
+  secret: string;
+  feePercent: number;
+  feeFixed: number;
+  currency: string;
+  active: boolean;
+}
+
+export interface CarrierRow {
+  id: string;
+  name: string;
+  phone: string;
+  rate: string;
+  etaDays: number;
+  coverage: string;
+  active: boolean;
+}
+
 export interface AppSettings {
   appName: string;
   tagline: string;
@@ -86,6 +105,9 @@ export interface AppSettings {
   dailyGiftLimit: number;
   commissionPercent: number;
   minWithdrawal: number;
+  userWithdraw: boolean;
+  withdrawFeePercent: number;
+  payoutCycle: string;
 }
 
 export interface BrandingSettings {
@@ -117,56 +139,80 @@ export interface IntegrationSettings {
   zegoAppId: string;
   zegoKey: string;
   fcmKey: string;
+  pushProvider: string;
   paymentKey: string;
   webhookUrl: string;
+  shippingApi: string;
+}
+
+/** Coin economics — the numbers the admin screen edits and the calculator reads. */
+export interface PricingSettings {
+  coinPrice: number;
+  sellPrice: number;
+  usdRate: number;
+  salaryRate: number;
+  calcCoins: number;
 }
 
 export const seedBanners: BannerRow[] = [
-  { id: newId(), title: 'حفل نهاية الأسبوع', placement: 'الرئيسية', link: '/event/weekend', image: '', active: true, order: 1, start: '2026-06-01', end: '2026-06-30' },
-  { id: newId(), title: 'حملة كبار الشخصيات', placement: 'المتجر', link: '/vip', image: '', active: true, order: 2, start: '2026-06-05', end: '2026-07-05' },
-  { id: newId(), title: 'تحديث التطبيق 4.2', placement: 'شاشة الدخول', link: '/updates', image: '', active: false, order: 3, start: '', end: '' },
+  { id: 'bn-1', title: 'حفل نهاية الأسبوع', placement: 'الرئيسية', link: '/event/weekend', image: '', active: true, order: 1, start: '2026-06-01', end: '2026-06-30' },
+  { id: 'bn-2', title: 'حملة كبار الشخصيات', placement: 'المتجر', link: '/vip', image: '', active: true, order: 2, start: '2026-06-05', end: '2026-07-05' },
+  { id: 'bn-3', title: 'تحديث التطبيق 4.2', placement: 'شاشة الدخول', link: '/updates', image: '', active: false, order: 3, start: '', end: '' },
 ];
 
 export const seedGiftArt: GiftArtRow[] = [
-  { id: newId(), name: 'وردة', category: 'أساسية', price: 1, image: '', animation: 'none', active: true },
-  { id: newId(), name: 'تاج', category: 'فاخرة', price: 500, image: '', animation: 'svga', active: true },
-  { id: newId(), name: 'صاروخ', category: 'فاخرة', price: 2000, image: '', animation: 'vap', active: true },
-  { id: newId(), name: 'قلعة', category: 'أسطورية', price: 10000, image: '', animation: 'svga', active: false },
+  { id: 'g-1', name: 'وردة', category: 'أساسية', price: 1, image: '', animation: 'none', active: true },
+  { id: 'g-2', name: 'تاج', category: 'فاخرة', price: 500, image: '', animation: 'svga', active: true },
+  { id: 'g-3', name: 'صاروخ', category: 'فاخرة', price: 2000, image: '', animation: 'vap', active: true },
+  { id: 'g-4', name: 'قلعة', category: 'أسطورية', price: 10000, image: '', animation: 'svga', active: false },
 ];
 
 export const seedAdmins: AdminRow[] = [
-  { id: newId(), name: 'Admin', email: 'admin@ahla.live', role: 'super', permissions: ['*'], active: true, lastActive: 'الآن' },
-  { id: newId(), name: 'منة الله', email: 'menna@ahla.live', role: 'moderator', permissions: ['users', 'rooms', 'reports'], active: true, lastActive: 'قبل ساعتين' },
-  { id: newId(), name: 'Omar Hassan', email: 'omar@ahla.live', role: 'moderator', permissions: ['rooms', 'gifts'], active: true, lastActive: 'أمس' },
-  { id: newId(), name: 'Rania Adel', email: 'rania@ahla.live', role: 'support', permissions: ['reports'], active: false, lastActive: 'قبل 3 أيام' },
+  { id: 'ad-1', name: 'Admin', email: 'admin@ahla.live', role: 'super', permissions: ['*'], active: true, lastActive: 'الآن' },
+  { id: 'ad-2', name: 'منة الله', email: 'menna@ahla.live', role: 'moderator', permissions: ['users', 'rooms', 'reports'], active: true, lastActive: 'قبل ساعتين' },
+  { id: 'ad-3', name: 'Omar Hassan', email: 'omar@ahla.live', role: 'moderator', permissions: ['rooms', 'gifts'], active: true, lastActive: 'أمس' },
+  { id: 'ad-4', name: 'Rania Adel', email: 'rania@ahla.live', role: 'support', permissions: ['reports'], active: false, lastActive: 'قبل 3 أيام' },
 ];
 
 export const seedLevels: LevelRow[] = [
-  { id: newId(), level: 1, name: 'مبتدئ', minCoins: 0, icon: '🌱', color: '#94a3b8' },
-  { id: newId(), level: 10, name: 'نشيط', minCoins: 5000, icon: '⚡', color: '#3b82f6' },
-  { id: newId(), level: 25, name: 'محترف', minCoins: 50000, icon: '🔥', color: '#f59e0b' },
-  { id: newId(), level: 50, name: 'أسطورة', minCoins: 500000, icon: '👑', color: '#8b5cf6' },
+  { id: 'lv-1', level: 1, name: 'مبتدئ', minCoins: 0, icon: '🌱', color: '#94a3b8' },
+  { id: 'lv-2', level: 10, name: 'نشيط', minCoins: 5000, icon: '⚡', color: '#3b82f6' },
+  { id: 'lv-3', level: 25, name: 'محترف', minCoins: 50000, icon: '🔥', color: '#f59e0b' },
+  { id: 'lv-4', level: 50, name: 'أسطورة', minCoins: 500000, icon: '👑', color: '#8b5cf6' },
 ];
 
 export const seedStore: StoreRow[] = [
-  { id: newId(), title: 'حزمة صغيرة', coins: 1000, price: 0.99, bonus: 0, popular: false },
-  { id: newId(), title: 'حزمة متوسطة', coins: 5500, price: 4.99, bonus: 500, popular: true },
-  { id: newId(), title: 'حزمة كبيرة', coins: 12000, price: 9.99, bonus: 2000, popular: false },
-  { id: newId(), title: 'حزمة ضخمة', coins: 65000, price: 49.99, bonus: 15000, popular: false },
+  { id: 'st-1', title: 'حزمة صغيرة', coins: 1000, price: 0.99, bonus: 0, popular: false },
+  { id: 'st-2', title: 'حزمة متوسطة', coins: 5500, price: 4.99, bonus: 500, popular: true },
+  { id: 'st-3', title: 'حزمة كبيرة', coins: 12000, price: 9.99, bonus: 2000, popular: false },
+  { id: 'st-4', title: 'حزمة ضخمة', coins: 65000, price: 49.99, bonus: 15000, popular: false },
 ];
 
 export const seedNotifications: NotificationRow[] = [
-  { id: newId(), title: 'تحديث جديد متاح', body: 'حمّل الإصدار 4.2 للاستمتاع بالمزايا الجديدة', audience: 'الجميع', sent: '2026-06-20', status: 'sent' },
-  { id: newId(), title: 'عرض نهاية الأسبوع', body: 'ضاعف عملاتك حتى يوم الأحد', audience: 'المشترون', sent: '2026-06-18', status: 'sent' },
-  { id: newId(), title: 'صيانة مجدولة', body: 'سيتوقف التطبيق 30 دقيقة يوم الجمعة', audience: 'الجميع', sent: '', status: 'draft' },
+  { id: 'nt-1', title: 'تحديث جديد متاح', body: 'حمّل الإصدار 4.2 للاستمتاع بالمزايا الجديدة', audience: 'الجميع', sent: '2026-06-20', status: 'sent' },
+  { id: 'nt-2', title: 'عرض نهاية الأسبوع', body: 'ضاعف عملاتك حتى يوم الأحد', audience: 'المشترون', sent: '2026-06-18', status: 'sent' },
+  { id: 'nt-3', title: 'صيانة مجدولة', body: 'سيتوقف التطبيق 30 دقيقة يوم الجمعة', audience: 'الجميع', sent: '', status: 'draft' },
 ];
 
 export const seedUploadTargets: UploadTarget[] = [
-  { id: newId(), name: 'صور الهدايا', bucket: 'gifts', maxMb: 5, formats: 'png, svga, vap' },
-  { id: newId(), name: 'البنرات', bucket: 'banners', maxMb: 3, formats: 'jpg, png, webp' },
-  { id: newId(), name: 'الصور الرمزية', bucket: 'avatars', maxMb: 2, formats: 'jpg, png' },
-  { id: newId(), name: 'أصوات التطبيق', bucket: 'sounds', maxMb: 10, formats: 'mp3, wav' },
-  { id: newId(), name: 'ملفات النسخ الاحتياطي', bucket: 'backups', maxMb: 200, formats: 'zip, sql, json' },
+  { id: 'up-1', name: 'صور الهدايا', bucket: 'gifts', maxMb: 5, formats: 'png, svga, vap' },
+  { id: 'up-2', name: 'البنرات', bucket: 'banners', maxMb: 3, formats: 'jpg, png, webp' },
+  { id: 'up-3', name: 'الصور الرمزية', bucket: 'avatars', maxMb: 2, formats: 'jpg, png' },
+  { id: 'up-4', name: 'أصوات التطبيق', bucket: 'sounds', maxMb: 10, formats: 'mp3, wav' },
+  { id: 'up-5', name: 'ملفات النسخ الاحتياطي', bucket: 'backups', maxMb: 200, formats: 'zip, sql, json' },
+];
+
+export const seedGateways: GatewayRow[] = [
+  { id: 'gw-1', name: 'Stripe', provider: 'stripe', key: '', secret: '', feePercent: 2.9, feeFixed: 0.3, currency: 'USD', active: true },
+  { id: 'gw-2', name: 'PayPal', provider: 'paypal', key: '', secret: '', feePercent: 3.5, feeFixed: 0.35, currency: 'USD', active: true },
+  { id: 'gw-3', name: 'فوري', provider: 'fawry', key: '', secret: '', feePercent: 1.5, feeFixed: 0, currency: 'EGP', active: false },
+  { id: 'gw-4', name: 'Google Play', provider: 'play', key: '', secret: '', feePercent: 15, feeFixed: 0, currency: 'USD', active: true },
+];
+
+export const seedCarriers: CarrierRow[] = [
+  { id: 'cr-1', name: 'أرامكس', phone: '+20 100 000 0000', rate: '$4.50', etaDays: 3, coverage: 'كل المحافظات', active: true },
+  { id: 'cr-2', name: 'بوسطة', phone: '+20 100 000 0001', rate: '$2.90', etaDays: 5, coverage: 'المدن الرئيسية', active: true },
+  { id: 'cr-3', name: 'DHL', phone: '+20 100 000 0002', rate: '$12.00', etaDays: 2, coverage: 'دولي', active: false },
 ];
 
 export const defaultAppSettings: AppSettings = {
@@ -176,7 +222,7 @@ export const defaultAppSettings: AppSettings = {
   website: 'https://ahla.live',
   currency: 'USD',
   defaultLang: 'ar',
-  timezone: 'Asia/Riyadh',
+  timezone: 'Africa/Cairo',
   maintenance: false,
   maintenanceMsg: 'نعمل على تحسين الخدمة، نعود قريباً.',
   registrationOpen: true,
@@ -187,6 +233,9 @@ export const defaultAppSettings: AppSettings = {
   dailyGiftLimit: 100000,
   commissionPercent: 20,
   minWithdrawal: 50,
+  userWithdraw: true,
+  withdrawFeePercent: 2,
+  payoutCycle: 'أسبوعي',
 };
 
 export const defaultBranding: BrandingSettings = {
@@ -218,8 +267,18 @@ export const defaultIntegration: IntegrationSettings = {
   zegoAppId: '',
   zegoKey: '',
   fcmKey: '',
+  pushProvider: 'FCM',
   paymentKey: '',
   webhookUrl: '',
+  shippingApi: '',
+};
+
+export const defaultPricing: PricingSettings = {
+  coinPrice: 0.001,
+  sellPrice: 0.0015,
+  usdRate: 48.5,
+  salaryRate: 30,
+  calcCoins: 10000,
 };
 
 export const ROLES = ['super', 'moderator', 'support', 'viewer'];
@@ -239,6 +298,7 @@ export const USE_KEYS = {
   branding: 'settings:branding',
   social: 'settings:social',
   integration: 'settings:integration',
+  pricing: 'settings:pricing',
   banners: 'data:banners',
   giftArt: 'data:giftArt',
   admins: 'data:admins',
@@ -246,5 +306,8 @@ export const USE_KEYS = {
   store: 'data:store',
   notifications: 'data:notifications',
   uploadTargets: 'data:uploadTargets',
+  gateways: 'data:gateways',
+  carriers: 'data:carriers',
   media: 'data:media',
+  audit: 'data:audit',
 } as const;
