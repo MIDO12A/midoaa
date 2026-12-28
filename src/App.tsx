@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useState } from 'react';
 import { I18nProvider } from './lib/i18n-context';
 import { ThemeProvider } from './lib/theme-context';
+import { ToastProvider } from './lib/toast';
 import { isAuthed } from './lib/auth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
@@ -21,27 +22,29 @@ export default function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route
-              path="/login"
-              element={authed ? <Navigate to="/" replace /> : <Login onSuccess={() => setAuthed(true)} />}
-            />
-            <Route
-              element={authed ? <Layout onLogout={() => setAuthed(false)} /> : <Navigate to="/login" replace />}
-            >
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/users" element={<Users />} />
-              <Route path="/rooms" element={<Rooms />} />
-              <Route path="/gifts" element={<Gifts />} />
-              <Route path="/reports" element={<Reports />} />
-              <Route path="/admins" element={<Admins />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="*" element={<Placeholder />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+        <ToastProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route
+                path="/login"
+                element={authed ? <Navigate to="/" replace /> : <Login onSuccess={() => setAuthed(true)} />}
+              />
+              <Route
+                element={authed ? <Layout onLogout={() => setAuthed(false)} /> : <Navigate to="/login" replace />}
+              >
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/analytics" element={<Analytics />} />
+                <Route path="/users" element={<Users />} />
+                <Route path="/rooms" element={<Rooms />} />
+                <Route path="/gifts" element={<Gifts />} />
+                <Route path="/reports" element={<Reports />} />
+                <Route path="/admins" element={<Admins />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="*" element={<Placeholder />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </ToastProvider>
       </I18nProvider>
     </ThemeProvider>
   );
