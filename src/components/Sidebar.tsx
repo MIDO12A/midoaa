@@ -5,7 +5,7 @@ import {
   Store, Package, Tag, Sparkles, Send, Trophy, Gamepad2, Image, Volume2,
   Coins, Zap, CheckSquare, Palette, SlidersHorizontal, Smile, Bell, Rocket,
   Shield, KeyRound, Bug, Settings, PanelLeft, Plus, LogOut, X, Search,
-  History, ClipboardList, RotateCw, ImagePlus,
+  History, ClipboardList, RotateCw, ImagePlus, ShieldCheck, ScrollText, CalendarDays,
   type LucideIcon,
 } from 'lucide-react';
 import { primaryNav, navGroups } from '../lib/nav';
@@ -17,6 +17,7 @@ const ICONS: Record<string, LucideIcon> = {
   Store, Package, Tag, Sparkles, Send, Trophy, Gamepad2, Image, Volume2,
   Coins, Zap, CheckSquare, Palette, SlidersHorizontal, Smile, Bell, Rocket,
   Shield, KeyRound, Bug, Settings, History, ClipboardList, RotateCw, ImagePlus,
+  ShieldCheck, ScrollText, CalendarDays,
 };
 
 function Brand() {
