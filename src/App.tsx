@@ -22,6 +22,11 @@ import AuditLog from './pages/AuditLog';
 import Agencies from './pages/Agencies';
 import Games from './pages/Games';
 import Moderation from './pages/Moderation';
+import Disbursement from './pages/Disbursement';
+import WebViewEvents from './pages/WebViewEvents';
+import GameWinBanners from './pages/GameWinBanners';
+import GameLinks from './pages/GameLinks';
+import AppScreens from './pages/AppScreens';
 
 export default function App() {
   const [authed, setAuthed] = useState(isAuthed());
@@ -67,6 +72,13 @@ export default function App() {
                 <Route path="/policies" element={<Games />} />
                 <Route path="/moderation" element={<Moderation />} />
                 <Route path="/content-review" element={<Moderation />} />
+                <Route path="/management-disbursement" element={<Disbursement />} />
+                <Route path="/recharge-activation" element={<Disbursement />} />
+                <Route path="/webview-events" element={<WebViewEvents />} />
+                <Route path="/game-win-banners" element={<GameWinBanners />} />
+                <Route path="/game-links" element={<GameLinks />} />
+                <Route path="/app-screens" element={<AppScreens />} />
+                <Route path="/screen-assets" element={<AppScreens />} />
                 <Route path="*" element={<Section />} />
               </Route>
             </Routes>

@@ -25,6 +25,7 @@ export const navGroups: NavGroup[] = [
       { to: '/levels', label: 'nav.levels', icon: 'TrendingUp' },
       { to: '/badges', label: 'nav.badges', icon: 'Award' },
       { to: '/agencies', label: 'nav.agencies', icon: 'Handshake' },
+      { to: '/management-disbursement', label: 'nav.disbursement', icon: 'Wallet' },
     ],
   },
   {
@@ -42,6 +43,9 @@ export const navGroups: NavGroup[] = [
     items: [
       { to: '/room-cup', label: 'nav.roomCup', icon: 'Trophy' },
       { to: '/games', label: 'nav.games', icon: 'Gamepad2' },
+      { to: '/game-links', label: 'nav.gameLinks', icon: 'Link2' },
+      { to: '/game-win-banners', label: 'nav.winBanners', icon: 'PartyPopper' },
+      { to: '/webview-events', label: 'nav.webEvents', icon: 'Globe' },
       { to: '/events', label: 'nav.events', icon: 'CalendarDays' },
       { to: '/backgrounds', label: 'nav.backgrounds', icon: 'Image' },
       { to: '/audio-settings', label: 'nav.audioSettings', icon: 'Volume2' },
@@ -51,6 +55,7 @@ export const navGroups: NavGroup[] = [
     title: 'group.revenue',
     items: [
       { to: '/recharge', label: 'nav.recharge', icon: 'Coins' },
+      { to: '/recharge-activation', label: 'nav.rechargeActivation', icon: 'CircleDollarSign' },
       { to: '/recharge-event', label: 'nav.rechargeEvent', icon: 'Zap' },
       { to: '/tasks-manager', label: 'nav.tasksManager', icon: 'CheckSquare' },
     ],
@@ -59,6 +64,7 @@ export const navGroups: NavGroup[] = [
     title: 'group.content',
     items: [
       { to: '/design-center', label: 'nav.design', icon: 'Palette' },
+      { to: '/app-screens', label: 'nav.appScreens', icon: 'LayoutTemplate' },
       { to: '/banners', label: 'nav.banners', icon: 'SlidersHorizontal' },
       { to: '/banner-rotator', label: 'nav.bannerRotator', icon: 'RotateCw' },
       { to: '/gift-banners', label: 'nav.giftBanners', icon: 'ImagePlus' },
