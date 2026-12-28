@@ -3,10 +3,13 @@ import {
   Search, Menu, Calendar, MessageSquare, Bell, ChevronDown,
   Sun, Moon, Languages, Check,
 } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useI18n } from '../lib/i18n-context';
 import { useTheme } from '../lib/theme-context';
 import { useToast } from '../lib/toast';
-import { avatarTint, initials } from '../lib/board';
+import { avatarTint, initials } from '../lib/format';
+import { allNav } from '../lib/nav';
+import type { Dict } from '../lib/i18n';
 
 export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   return (
@@ -24,8 +27,10 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const { push } = useToast();
+  const { pathname } = useLocation();
 
   const [langOpen, setLangOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,8 +41,21 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
     return () => document.removeEventListener('mousedown', onDoc);
   }, []);
 
+  useEffect(() => setQuery(''), [pathname]);
+
+  const current = allNav.find((n) => n.to === pathname);
+  const title = current ? t(current.label as keyof Dict) : t('nav.dashboard');
+
+  const results = (() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return allNav
+      .filter((n) => t(n.label as keyof Dict).toLowerCase().includes(q))
+      .slice(0, 7);
+  })();
+
   return (
-    <header className="z-30 shrink-0 bg-[var(--surface)]">
+    <header className="relative z-30 shrink-0 bg-[var(--surface)]">
       <div className="flex h-16 items-center gap-3 px-3 sm:px-5 lg:px-7">
         <button
           onClick={onMenuClick}
@@ -50,13 +68,35 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         <div className="relative hidden min-w-0 flex-1 items-center sm:flex">
           <Search className="pointer-events-none absolute start-4 h-4 w-4 text-[var(--dim)]" />
           <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search.anything')}
             aria-label={t('search.anything')}
-            className="w-full max-w-md rounded-full bg-[var(--chip)] py-2.5 ps-11 pe-4 text-[13px] text-[var(--ink)] placeholder:text-[var(--dim)] focus:outline-none"
+            className="w-full max-w-md rounded-full bg-[var(--chip)] py-2.5 pe-4 ps-11 text-[13px] text-[var(--ink)] placeholder:text-[var(--dim)] focus:outline-none"
           />
+          {query.trim() && (
+            <div className="anim-pop absolute top-full z-50 mt-2 w-full max-w-md overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--elevated)] shadow-xl">
+              {results.length === 0 ? (
+                <p className="px-4 py-4 text-center text-xs text-[var(--dim)]">{t('no.results')}</p>
+              ) : (
+                results.map((r) => (
+                  <a
+                    key={r.to}
+                    href={r.to}
+                    onClick={() => setQuery('')}
+                    className="block border-b border-[var(--line)] px-4 py-2.5 text-xs text-[var(--ink)] last:border-0 hover:bg-[var(--chip)]"
+                  >
+                    {t(r.label as keyof Dict)}
+                  </a>
+                ))
+              )}
+            </div>
+          )}
         </div>
 
         <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <span className="me-1 hidden text-[12px] text-[var(--dim)] xl:inline">{title}</span>
+
           <button
             aria-label={t('nav.calendar')}
             className="hidden rounded-full p-2.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] sm:block"
@@ -126,10 +166,10 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
             className="flex items-center gap-2.5 rounded-full pe-1 ps-1 sm:pe-2"
           >
             <span className="hidden text-end leading-tight lg:block">
-              <span className="block text-[13px] font-bold text-[var(--ink)]">Anima Agrawal</span>
-              <span className="block text-[10px] text-[var(--dim)]">{t('user.location')}</span>
+              <span className="block text-[13px] font-bold text-[var(--ink)]">Admin</span>
+              <span className="block text-[10px] text-[var(--dim)]">{t('admin.role')}</span>
             </span>
-            <Avatar name="Anima Agrawal" size={36} />
+            <Avatar name="Admin" size={36} />
             <ChevronDown className="hidden h-4 w-4 text-[var(--dim)] sm:block" />
           </button>
         </div>
