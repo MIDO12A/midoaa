@@ -4,7 +4,7 @@ import {
   Grid2x2, Users, Mic, Gift, ChartColumn, Crown, TrendingUp, Award, Handshake,
   Store, Package, Tag, Sparkles, Send, Trophy, Gamepad2, Image, Volume2,
   Coins, Zap, CheckSquare, Palette, SlidersHorizontal, Smile, Bell, Rocket,
-  Shield, KeyRound, Bug, Settings, ChevronsLeft, Plus, LogOut, X, Search,
+  Shield, KeyRound, Bug, Settings, PanelLeft, Plus, LogOut, X, Search,
   type LucideIcon,
 } from 'lucide-react';
 import { primaryNav, navGroups } from '../lib/nav';
@@ -21,7 +21,7 @@ const ICONS: Record<string, LucideIcon> = {
 function Brand() {
   const { t } = useI18n();
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex min-w-0 items-center gap-2.5">
       <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--brand)]">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
           <path d="M4 18V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10" />
@@ -63,7 +63,15 @@ function Row({
   );
 }
 
-function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollapse?: () => void }) {
+function NavBody({
+  onNavigate,
+  onCollapse,
+  onDrawerClose,
+}: {
+  onNavigate?: () => void;
+  onCollapse?: () => void;
+  onDrawerClose?: () => void;
+}) {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [closed, setClosed] = useState<Record<string, boolean>>({});
@@ -80,15 +88,25 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
 
   return (
     <>
-      <div className="flex h-16 shrink-0 items-center justify-between px-4">
+      <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-4">
         <Brand />
+        {/* desktop: collapse to rail · phone: close the drawer */}
         {onCollapse && (
           <button
             onClick={onCollapse}
             aria-label={t('nav.collapse')}
-            className="hidden rounded-lg p-1.5 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] lg:block"
+            className="hidden shrink-0 rounded-lg p-2 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] lg:block"
           >
-            <ChevronsLeft className="h-4 w-4 flip-rtl" />
+            <PanelLeft className="h-4 w-4 flip-rtl" />
+          </button>
+        )}
+        {onDrawerClose && (
+          <button
+            onClick={onDrawerClose}
+            aria-label={t('close')}
+            className="shrink-0 rounded-lg p-2 text-[var(--dim)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] active:bg-[var(--chip)] lg:hidden"
+          >
+            <X className="h-5 w-5" />
           </button>
         )}
       </div>
@@ -154,7 +172,6 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
         })}
       </nav>
 
-      {/* Tip card — hidden on short phone screens to save room */}
       <div className="hidden shrink-0 p-3 lg:block">
         <div className="rounded-2xl bg-[var(--chip)] p-4 text-center">
           <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-amber-300 text-lg shadow-sm">
@@ -175,38 +192,32 @@ function NavBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollap
 }
 
 export default function Sidebar({
-  mobileOpen,
-  onMobileClose,
+  drawerOpen,
+  onDrawerClose,
   onLogout,
   onCollapse,
 }: {
-  mobileOpen: boolean;
-  onMobileClose: () => void;
+  drawerOpen: boolean;
+  onDrawerClose: () => void;
   onLogout: () => void;
   onCollapse: () => void;
 }) {
   const { t, lang } = useI18n();
-  const side = lang === 'ar' ? 'end-0' : 'start-0';
-  const hidden = lang === 'ar' ? 'translate-x-full' : '-translate-x-full';
+  const closing = lang === 'ar' ? 'translate-x-full' : '-translate-x-full';
 
   return (
     <>
-      {/* phone drawer */}
+      {/* Phone drawer — always mounted, slid off-screen and unreachable while closed */}
       <aside
         id="mobile-nav"
-        inert={!mobileOpen}
-        className={`fixed inset-y-0 z-50 flex w-[86vw] max-w-xs flex-col bg-[var(--surface)] shadow-2xl transition-transform duration-300 ease-out lg:hidden ${side} ${
-          mobileOpen ? 'translate-x-0' : hidden
-        }`}
+        aria-label={t('nav.menu')}
+        aria-hidden={!drawerOpen}
+        className={`fixed inset-y-0 z-50 flex w-[86vw] max-w-xs flex-col bg-[var(--surface)] shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
+          lang === 'ar' ? 'end-0' : 'start-0'
+        } ${drawerOpen ? 'translate-x-0' : closing}`}
+        style={drawerOpen ? undefined : { pointerEvents: 'none', visibility: 'hidden' }}
       >
-        <button
-          onClick={onMobileClose}
-          aria-label={t('close')}
-          className="absolute end-3 top-4 z-10 grid h-9 w-9 place-items-center rounded-lg text-[var(--dim)] transition-colors hover:bg-[var(--chip)] active:bg-[var(--chip)]"
-        >
-          <X className="h-5 w-5" />
-        </button>
-        <NavBody onNavigate={onMobileClose} />
+        <NavBody onNavigate={onDrawerClose} onDrawerClose={onDrawerClose} />
         <div className="pb-safe shrink-0 border-t border-[var(--line)] p-3">
           <button
             onClick={onLogout}
@@ -218,7 +229,7 @@ export default function Sidebar({
         </div>
       </aside>
 
-      {/* desktop sidebar */}
+      {/* Desktop panel */}
       <aside
         className={`hidden w-64 shrink-0 flex-col bg-[var(--surface)] lg:flex ${
           lang === 'ar' ? 'border-s' : 'border-e'
