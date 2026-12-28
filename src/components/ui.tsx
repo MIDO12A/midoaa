@@ -42,10 +42,12 @@ export function CardHead({
 
 export function PageHead({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] sm:text-2xl">{title}</h1>
-        {sub && <p className="mt-1 text-xs text-[var(--dim)]">{sub}</p>}
+    <div className="mb-4 mt-1 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="truncate text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+          {title}
+        </h1>
+        {sub && <p className="mt-1 text-[13px] text-[var(--dim)]">{sub}</p>}
       </div>
       {right}
     </div>
@@ -60,11 +62,11 @@ export function Badge({
   children: ReactNode;
 }) {
   const tones: Record<string, string> = {
-    neutral: 'bg-white/[0.06] text-[var(--dim)] border-[var(--line)]',
-    good: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-    warn: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-    bad: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
-    brand: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
+    neutral: 'bg-[var(--chip)] text-[var(--dim)] border-[var(--line)]',
+    good: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400',
+    warn: 'bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400',
+    bad: 'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400',
+    brand: 'bg-indigo-500/10 text-indigo-700 border-indigo-500/20 dark:text-indigo-400',
   };
   return (
     <span
@@ -80,7 +82,7 @@ export function Delta({ value }: { value: number }) {
   return (
     <span
       className={`inline-flex items-center gap-0.5 text-[11px] font-bold ${
-        up ? 'text-emerald-400' : 'text-rose-400'
+        up ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
       }`}
     >
       {up ? '↑' : '↓'} {Math.abs(value).toFixed(1)}%
