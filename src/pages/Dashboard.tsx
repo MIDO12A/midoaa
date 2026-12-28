@@ -19,12 +19,12 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const TONES: Record<string, string> = {
-  indigo: 'bg-indigo-500/10 text-indigo-500',
-  emerald: 'bg-emerald-500/10 text-emerald-600',
-  sky: 'bg-sky-500/10 text-sky-600',
-  amber: 'bg-amber-500/10 text-amber-600',
-  violet: 'bg-violet-500/10 text-violet-500',
-  rose: 'bg-rose-500/10 text-rose-500',
+  indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+  emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  sky: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+  amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+  violet: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
+  rose: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
 };
 
 const SERIES = [
@@ -44,22 +44,24 @@ function KpiTile({ kpi, index }: { kpi: Kpi; index: number }) {
     <div
       ref={ref}
       style={{ animationDelay: `${index * 50}ms` }}
-      className="anim-up rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5"
+      className="anim-up rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3.5 sm:p-5"
     >
-      <div className="mb-3 flex items-start justify-between gap-2">
-        <div className={`grid h-10 w-10 place-items-center rounded-xl ${TONES[kpi.tone]}`}>
-          <Icon className="h-[18px] w-[18px]" />
+      <div className="mb-2.5 flex items-start justify-between gap-2 sm:mb-3">
+        <div className={`grid h-9 w-9 place-items-center rounded-xl sm:h-10 sm:w-10 ${TONES[kpi.tone]}`}>
+          <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         </div>
-        <Sparkline
-          values={SERIES[index % SERIES.length]}
-          color={kpi.tone === 'rose' ? '#f43f5e' : '#6366f1'}
-        />
+        <span className="hidden sm:block">
+          <Sparkline
+            values={SERIES[index % SERIES.length]}
+            color={kpi.tone === 'rose' ? '#f43f5e' : '#6366f1'}
+          />
+        </span>
       </div>
-      <div className="font-mono text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-[26px]">
+      <div className="font-mono text-lg font-bold tracking-tight text-[var(--ink)] sm:text-[26px]">
         {kpi.format === 'currency' ? formatCurrency(value, lang) : formatNumber(value, lang)}
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--dim)]">
+      <div className="mt-1 flex flex-col gap-0.5 sm:mt-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-2 sm:gap-y-1">
+        <span className="text-[10px] font-bold uppercase leading-tight tracking-wider text-[var(--dim)]">
           {t(kpi.key as keyof Dict)}
         </span>
         <Delta value={kpi.delta} />
@@ -80,32 +82,26 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="mb-4 mt-1 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+      <div className="mb-4 mt-3 flex flex-wrap items-end justify-between gap-3 sm:mt-1">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
             {t('nav.dashboard')}
           </h1>
-          <p className="mt-1 text-[13px] text-[var(--dim)]">{t('app.tagline')}</p>
+          <p className="mt-1 text-[12px] text-[var(--dim)] sm:text-[13px]">{t('app.tagline')}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge tone="good">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            {t('online.now')}
-          </Badge>
-          <span className="text-[12px] text-[var(--dim)]">
-            <strong className="font-mono text-[var(--ink)]">{formatNumber(3174, lang)}</strong>{' '}
-            {t('status.active')}
-          </span>
-        </div>
+        <Badge tone="good">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          {t('online.now')} · {formatNumber(3174, lang)}
+        </Badge>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {kpis.map((k, i) => (
           <KpiTile key={k.key} kpi={k} index={i} />
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHead
             title={t('chart.activity')}
@@ -120,7 +116,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-4 xl:grid-cols-4">
         {kpisSecondary.map((k) => {
           const Icon = ICONS[k.icon] ?? Gift;
           return (
@@ -128,10 +124,10 @@ export default function Dashboard() {
               <div className={`mb-2 grid h-8 w-8 place-items-center rounded-lg ${TONES[k.tone]}`}>
                 <Icon className="h-4 w-4" />
               </div>
-              <div className="font-mono text-lg font-bold text-[var(--ink)] sm:text-xl">
+              <div className="font-mono text-base font-bold text-[var(--ink)] sm:text-xl">
                 {formatCompact(k.value, lang)}
               </div>
-              <div className="mt-1 flex items-center justify-between gap-1">
+              <div className="mt-1 flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-1">
                 <span className="truncate text-[10px] font-bold uppercase tracking-wider text-[var(--dim)]">
                   {t(k.key as keyof Dict)}
                 </span>
@@ -142,7 +138,7 @@ export default function Dashboard() {
         })}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-3">
         <Card>
           <CardHead title={t('chart.rooms')} sub={t('chart.roomsSub')} />
           <ul className="space-y-3">
@@ -191,7 +187,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <Card className="mt-4">
+      <Card className="mt-3 sm:mt-4">
         <CardHead title={t('recent.title')} />
         <ul className="divide-y divide-[var(--line)]">
           {recentActivity.map((a) => {
