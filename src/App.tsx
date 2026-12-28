@@ -6,8 +6,12 @@ import { ToastProvider } from './lib/toast';
 import { isAuthed } from './lib/auth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
-import Board from './pages/Board';
-import Placeholder from './pages/Placeholder';
+import Dashboard from './pages/Dashboard';
+import Analytics from './pages/Analytics';
+import Users from './pages/Users';
+import Rooms from './pages/Rooms';
+import Gifts from './pages/Gifts';
+import Section from './pages/Section';
 
 export default function App() {
   const [authed, setAuthed] = useState(isAuthed());
@@ -25,9 +29,15 @@ export default function App() {
               <Route
                 element={authed ? <Layout onLogout={() => setAuthed(false)} /> : <Navigate to="/login" replace />}
               >
-                <Route path="/" element={<Navigate to="/project/mobile-app" replace />} />
-                <Route path="/project/:id" element={<Board />} />
-                <Route path="*" element={<Placeholder />} />
+                {/* the five primary destinations */}
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/users" element={<Users />} />
+                <Route path="/rooms" element={<Rooms />} />
+                <Route path="/gifts" element={<Gifts />} />
+                <Route path="/reports" element={<Analytics />} />
+
+                {/* every other section renders the shared section screen */}
+                <Route path="*" element={<Section />} />
               </Route>
             </Routes>
           </BrowserRouter>

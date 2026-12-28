@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useI18n } from '../lib/i18n-context';
 import { useToast } from '../lib/toast';
-import { PageHead, Card, CardHead } from '../components/ui';
+import { Card, CardHead } from '../components/ui';
 import { Modal, Field } from '../components/Modal';
 import DataTable, { type Column } from '../components/DataTable';
 import { BarList } from '../components/Charts';
@@ -82,7 +82,7 @@ export default function Gifts() {
       label: t('tbl.total'),
       sortable: true,
       render: (g) => (
-        <span className="font-mono font-semibold text-emerald-400">
+        <span className="font-mono font-semibold text-emerald-600">
           ${formatCompact(g.price * g.sent, lang)}
         </span>
       ),
@@ -93,19 +93,21 @@ export default function Gifts() {
 
   return (
     <>
-      <PageHead
-        title={t('page.gifts.title')}
-        sub={t('page.gifts.sub')}
-        right={
-          <button
-            onClick={openAdd}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 active:scale-[0.98]"
-          >
-            <Plus className="h-4 w-4" />
-            {t('add.new')}
-          </button>
-        }
-      />
+      <div className="mb-4 mt-1 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+            {t('nav.gifts')}
+          </h1>
+          <p className="mt-1 text-[13px] text-[var(--dim)]">{t('page.gifts.sub')}</p>
+        </div>
+        <button
+          onClick={openAdd}
+          className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-2.5 text-xs font-bold text-white shadow-sm active:scale-[0.98]"
+        >
+          <Plus className="h-4 w-4" />
+          {t('add.new')}
+        </button>
+      </div>
 
       <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -123,6 +125,7 @@ export default function Gifts() {
           <div className="font-mono text-2xl font-bold text-[var(--ink)]">
             ${formatCompact(totalValue, lang)}
           </div>
+          <p className="mt-1 text-[11px] text-[var(--dim)]">{t('chart.giftsSub')}</p>
         </Card>
       </div>
 
@@ -141,16 +144,10 @@ export default function Gifts() {
         onClose={() => setOpen(false)}
         footer={
           <>
-            <button
-              onClick={save}
-              className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-xs font-bold text-white"
-            >
+            <button onClick={save} className="flex-1 rounded-xl bg-[var(--brand)] py-2.5 text-xs font-bold text-white">
               {t('form.save')}
             </button>
-            <button
-              onClick={() => setOpen(false)}
-              className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)] hover:text-[var(--ink)]"
-            >
+            <button onClick={() => setOpen(false)} className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)]">
               {t('form.cancel')}
             </button>
           </>
@@ -158,18 +155,8 @@ export default function Gifts() {
       >
         <Field label={t('form.name')} value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} />
         <Field label={t('form.emoji')} value={form.emoji} onChange={(v) => setForm((f) => ({ ...f, emoji: v }))} />
-        <Field
-          label={t('form.price')}
-          type="number"
-          value={String(form.price)}
-          onChange={(v) => setForm((f) => ({ ...f, price: Number(v) || 0 }))}
-        />
-        <Field
-          label={t('form.sent')}
-          type="number"
-          value={String(form.sent)}
-          onChange={(v) => setForm((f) => ({ ...f, sent: Number(v) || 0 }))}
-        />
+        <Field label={t('form.price')} type="number" value={String(form.price)} onChange={(v) => setForm((f) => ({ ...f, price: Number(v) || 0 }))} />
+        <Field label={t('form.sent')} type="number" value={String(form.sent)} onChange={(v) => setForm((f) => ({ ...f, sent: Number(v) || 0 }))} />
       </Modal>
 
       <Modal
@@ -181,16 +168,13 @@ export default function Gifts() {
             <button onClick={remove} className="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white">
               {t('form.delete')}
             </button>
-            <button
-              onClick={() => setConfirm(null)}
-              className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)] hover:text-[var(--ink)]"
-            >
+            <button onClick={() => setConfirm(null)} className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)]">
               {t('form.cancel')}
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-[var(--ink)]">
+        <p className="text-sm text-[var(--ink)]">
           {t('form.deleteBody')} <strong>{confirm?.name}</strong>؟
         </p>
       </Modal>

@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useI18n } from '../lib/i18n-context';
 import { useToast } from '../lib/toast';
-import { PageHead, Badge } from '../components/ui';
+import { Badge } from '../components/ui';
 import { Modal, Field } from '../components/Modal';
 import DataTable, { type Column } from '../components/DataTable';
 import { topRooms as seed, type RoomStat } from '../lib/data';
-import type { Dict } from '../lib/i18n';
 
 export default function Rooms() {
   const { t } = useI18n();
@@ -59,11 +58,7 @@ export default function Rooms() {
       sortable: true,
       render: (r) => (
         <div className="flex items-center gap-2.5">
-          <span
-            className={`h-2 w-2 shrink-0 rounded-full ${
-              r.status === 'live' ? 'anim-dot bg-emerald-400' : 'bg-[var(--dim)]'
-            }`}
-          />
+          <span className={`h-2 w-2 shrink-0 rounded-full ${r.status === 'live' ? 'bg-emerald-500' : 'bg-[var(--dim)]'}`} />
           <span className="truncate font-semibold">{r.name}</span>
         </div>
       ),
@@ -89,25 +84,21 @@ export default function Rooms() {
 
   return (
     <>
-      <PageHead
-        title={t('page.rooms.title')}
-        sub={t('page.rooms.sub')}
-        right={
-          <div className="flex items-center gap-2">
-            <Badge tone="good">
-              <span className="anim-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              {rows.filter((r) => r.status === 'live').length} {t('status.live')}
-            </Badge>
-            <button
-              onClick={openAdd}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 active:scale-[0.98]"
-            >
-              <Plus className="h-4 w-4" />
-              {t('add.new')}
-            </button>
-          </div>
-        }
-      />
+      <div className="mb-4 mt-1 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+            {t('nav.rooms')}
+          </h1>
+          <p className="mt-1 text-[13px] text-[var(--dim)]">{t('page.rooms.sub')}</p>
+        </div>
+        <button
+          onClick={openAdd}
+          className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-2.5 text-xs font-bold text-white shadow-sm active:scale-[0.98]"
+        >
+          <Plus className="h-4 w-4" />
+          {t('add.new')}
+        </button>
+      </div>
 
       <DataTable
         columns={columns}
@@ -125,16 +116,10 @@ export default function Rooms() {
         onClose={() => setOpen(false)}
         footer={
           <>
-            <button
-              onClick={save}
-              className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-xs font-bold text-white"
-            >
+            <button onClick={save} className="flex-1 rounded-xl bg-[var(--brand)] py-2.5 text-xs font-bold text-white">
               {t('form.save')}
             </button>
-            <button
-              onClick={() => setOpen(false)}
-              className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)] hover:text-[var(--ink)]"
-            >
+            <button onClick={() => setOpen(false)} className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)]">
               {t('form.cancel')}
             </button>
           </>
@@ -142,19 +127,8 @@ export default function Rooms() {
       >
         <Field label={t('form.name')} value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} />
         <Field label={t('form.host')} value={form.host} onChange={(v) => setForm((f) => ({ ...f, host: v }))} />
-        <Field
-          label={t('form.listeners')}
-          type="number"
-          value={String(form.listeners)}
-          onChange={(v) => setForm((f) => ({ ...f, listeners: Number(v) || 0 }))}
-        />
-        <Field
-          label={t('form.status')}
-          type="select"
-          options={['live', 'closed']}
-          value={form.status}
-          onChange={(v) => setForm((f) => ({ ...f, status: v as RoomStat['status'] }))}
-        />
+        <Field label={t('form.listeners')} type="number" value={String(form.listeners)} onChange={(v) => setForm((f) => ({ ...f, listeners: Number(v) || 0 }))} />
+        <Field label={t('form.status')} type="select" options={['live', 'closed']} value={form.status} onChange={(v) => setForm((f) => ({ ...f, status: v as RoomStat['status'] }))} />
       </Modal>
 
       <Modal
@@ -166,16 +140,13 @@ export default function Rooms() {
             <button onClick={remove} className="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white">
               {t('form.delete')}
             </button>
-            <button
-              onClick={() => setConfirm(null)}
-              className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)] hover:text-[var(--ink)]"
-            >
+            <button onClick={() => setConfirm(null)} className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-semibold text-[var(--dim)]">
               {t('form.cancel')}
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-[var(--ink)]">
+        <p className="text-sm text-[var(--ink)]">
           {t('form.deleteBody')} <strong>{confirm?.name}</strong>؟
         </p>
       </Modal>
